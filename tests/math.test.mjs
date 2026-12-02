@@ -1,0 +1,12 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {q,token,models,reward} from '../assets/math.js';
+test('Exact raw integer beyond JavaScript safe integer',()=>assert.equal(token('900719925474099312345',6).fixed(6),'900719925474099.312345'));
+test('Exact rounding and signs',()=>{assert.equal(q('-0.005').fixed(2),'-0.01');assert.equal(q('999.999').fixed(2),'1000.00');});
+const v={zecAmount:'80',zecPrice:'500',supply:'100000000',marketPrice:'0.01'};
+const m={eligibleSupply:'10000',eligiblePointsRaw:'20000'};
+test('Both models use same distribution percentage',()=>{const r=models(v,m,50);assert.equal(r.current.fixed(6),'0.000200');assert.equal(r.loyalty.fixed(2),'2.00');});
+test('Zero distribution preserves undefined premium',()=>{const r=models(v,m,0);assert.equal(r.loyalty.fixed(2),'0.00');assert.equal(r.loyaltyPremium,null);});
+test('Missing prices and supply remain unavailable',()=>assert.equal(models({}, {},100).current,null));
+test('Banned rewards zero; current reward retained',()=>{const r=reward({status:'BANNED',effectiveRaw:'10000',pointsRaw:'10000'},v,m,0,100);assert.equal(r.loyalty.fixed(8),'0.00000000');assert.equal(r.current.fixed(8),'0.00800000');});
+test('Individual points weighting',()=>{const r=reward({status:'ELIGIBLE',effectiveRaw:'10000',pointsRaw:'10000'},v,m,0,100);assert.equal(r.loyalty.fixed(8),'40.00000000');assert.equal(r.loyaltyBacking.fixed(0),'20000');});

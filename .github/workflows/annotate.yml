@@ -1,0 +1,58 @@
+name: Annotate an audit report
+on:
+  workflow_dispatch:
+    inputs:
+      program:
+        type: string
+        required: true
+      date:
+        description: Snapshot date YYYY-MM-DD
+        type: string
+        required: true
+      revision:
+        description: Unique lowercase revision ID
+        type: string
+        required: true
+      reason:
+        description: Public explanation; original points and bans remain unchanged
+        type: string
+        required: true
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: nummus-writer
+  cancel-in-progress: false
+jobs:
+  annotate:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - env:
+          PROGRAM: ${{ inputs.program }}
+          DATE: ${{ inputs.date }}
+          REVISION: ${{ inputs.revision }}
+          REASON: ${{ inputs.reason }}
+        run: python scripts/revise.py --program "$PROGRAM" --date "$DATE" --revision "$REVISION" --reason "$REASON"
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add data
+          git commit -m 'Append public audit annotation'
+          git push
+      - run: python scripts/build_site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .site
+      - uses: actions/deploy-pages@v4
+        id: deployment

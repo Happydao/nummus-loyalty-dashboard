@@ -1,0 +1,73 @@
+name: Program administration
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        type: choice
+        options: [telegram-test, initial-launch, new-cycle]
+        required: true
+      confirmation:
+        description: For launch/reset enter START NEW CYCLE (archives previous cycle)
+        type: string
+      program_id:
+        description: New unique program ID (new-cycle only)
+        type: string
+      countdown_days:
+        type: number
+        default: 5
+      end_utc:
+        description: Optional end timestamp in ISO UTC, e.g. YYYY-MM-DDTHH:MM:SSZ
+        type: string
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+concurrency:
+  group: nummus-writer
+  cancel-in-progress: false
+jobs:
+  admin:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+      - name: Apply explicit administrative request
+        env:
+          ACTION: ${{ inputs.action }}
+          CONFIRMATION: ${{ inputs.confirmation }}
+          PROGRAM_ID: ${{ inputs.program_id }}
+          DAYS: ${{ inputs.countdown_days }}
+          END: ${{ inputs.end_utc }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          if [ "$ACTION" = 'telegram-test' ]; then
+            python scripts/notifications.py --test
+          elif [ "$ACTION" = 'initial-launch' ]; then
+            python scripts/admin.py --first --days "$DAYS" --end "$END" --confirm "$CONFIRMATION"
+          else
+            python scripts/admin.py --program-id "$PROGRAM_ID" --days "$DAYS" --end "$END" --confirm "$CONFIRMATION"
+          fi
+          git add config.json data
+          if ! git diff --cached --quiet; then
+            git commit -m 'Apply explicit program administration'
+            git push
+          fi
+      - run: python scripts/build_site.py
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .site
+      - uses: actions/deploy-pages@v4
+        id: deployment

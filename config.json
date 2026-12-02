@@ -1,0 +1,40 @@
+{
+  "schemaVersion": 1,
+  "programName": "NUMMUS Loyalty Program",
+  "programId": "beta-001",
+  "betaMode": true,
+  "mint": "9JK2U7aEkp3tWaFNuaJowWRgNys5DVaKGxWk73VT5ray",
+  "registrationsEnabled": false,
+  "registrationStart": null,
+  "registrationEnd": null,
+  "programStart": null,
+  "programEnd": null,
+  "allowLateRegistrations": true,
+  "snapshotTimezone": "Europe/Rome",
+  "dailySnapshotTimeLocal": "21:00",
+  "defaultDistributionPercentage": 100,
+  "paused": false,
+  "pauseIntervals": [],
+  "announcement": "Launch preparation. Registration opens when deployment is activated.",
+  "registrationEndpoint": "",
+  "registrationLimit": 500,
+  "rpc": {
+    "maxAttemptsPerProvider": 5,
+    "initialRetryDelaySeconds": 30,
+    "maxRetryDelaySeconds": 240,
+    "fallbackEnabled": false,
+    "requestsPerSecond": 2,
+    "snapshotTimeoutSeconds": 2400
+  },
+  "errorPolicy": {
+    "useLastVerifiedBalance": true,
+    "awardPointsOnFallback": true,
+    "neverBanOnRpcError": true
+  },
+  "reports": {"json": true, "csv": true, "xlsx": true, "transactionEvidence": true},
+  "notifications": {"telegramEnabled": true, "notifyEveryUnresolvedWallet": true, "dailySummary": false},
+  "vault": {
+    "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json",
+    "maxAgeHours": 36
+  }
+}
