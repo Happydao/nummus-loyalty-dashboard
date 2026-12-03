@@ -1,1 +1,24 @@
-{}
+{
+  "eligibleSupply": null,
+  "eligibleSupplyRaw": "0",
+  "eligiblePointsRaw": "0",
+  "eligibleWallets": 0,
+  "bannedWallets": 0,
+  "pendingWallets": 18,
+  "registeredWallets": 18,
+  "verifiedWallets": 0,
+  "fallbackWallets": 0,
+  "distributableZec": "81.88942358",
+  "distributableUsd": "58825.39710065428120440118",
+  "currentNav": "0.000603293125277099517143213629442053916378363809274899436582676",
+  "loyaltyNav": null,
+  "currentBacking": "12.0877811562884295407937979194345476947818797431174391854389",
+  "loyaltyBacking": null,
+  "currentPremium": "8.27281688070411284223181489149066585928144628349069683409497",
+  "loyaltyPremium": null,
+  "backingMultiplier": null,
+  "navImprovement": null,
+  "backingDifference": null,
+  "eligibleSupplyPercentage": null,
+  "percentage": 100
+}
