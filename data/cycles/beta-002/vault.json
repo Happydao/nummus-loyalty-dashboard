@@ -1,0 +1,19 @@
+{
+  "zecAmount": "81.88942358",
+  "zecPrice": "718.351583500721",
+  "vaultUsd": "58825.39710065",
+  "supply": "97507156.365548",
+  "marketPrice": "0.00499093355080513",
+  "sourceDate": "2026-12-03",
+  "sourceGeneratedAt": "2026-12-03T07:52:27.509Z",
+  "fetchedAt": "2026-12-03T09:42:31.315511Z",
+  "stale": false,
+  "official": {
+    "nav": "0.00060329",
+    "backing": "12.08771854",
+    "premium": "8.27285974"
+  },
+  "source": "NUMMUS NAV dashboard / current mint supply",
+  "error": null,
+  "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json"
+}

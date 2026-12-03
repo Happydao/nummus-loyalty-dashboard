@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
   "programName": "NUMMUS Loyalty Program",
-  "programId": "beta-002",
+  "programId": "beta-003",
   "betaMode": true,
   "mint": "9JK2U7aEkp3tWaFNuaJowWRgNys5DVaKGxWk73VT5ray",
   "registrationsEnabled": true,
-  "registrationStart": "2026-12-03T10:11:49.831518Z",
+  "registrationStart": "2026-12-03T10:17:24.782970Z",
   "registrationEnd": null,
   "programStart": "2026-12-06T20:00:00Z",
   "programEnd": "2026-12-16T20:00:00Z",
