@@ -29,7 +29,7 @@ OTHER='So11111111111111111111111111111111111111112'
 NOW=dt('2026-12-10T20:01:00Z')
 VAULT={'zecAmount':'80','zecPrice':'500','vaultUsd':'40000','supply':'100000000','marketPrice':'0.01','sourceDate':'2026-12-10','stale':False}
 
-def config(): return copy.deepcopy(load(ROOT/'config.json'))
+def config(): return copy.deepcopy(load(ROOT/'tests/fixtures/config.json'))
 def observation(raw,slot=100,confirmed=False):
     row={'raw':str(raw),'slot':slot,'accounts':[OTHER],'provider':'Test'}
     return {**row,'decreaseConfirmed':confirmed,'checks':[row,{**row,'slot':slot+1}] if confirmed else [row]}
