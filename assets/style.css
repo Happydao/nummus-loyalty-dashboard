@@ -53,3 +53,16 @@ footer{max-width:1276px;padding:32px 28px}
 @media(max-width:1000px){.hero{gap:30px}.topbar{padding:20px 24px}}
 @media(max-width:650px){main{padding:0 16px}.topbar{padding:16px;gap:16px}.brand{font-size:18px}.brand img{width:46px;height:46px}.hero{padding:30px 0;gap:24px}h1{font-size:44px}h2{font-size:28px}section:not(.hero){padding:26px 0}.rule-grid{gap:12px}.text-link{display:inline-block;margin:16px 0 0 16px}.launch-card{padding:22px}.kpi,.chart{padding:18px}footer{padding:28px 16px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* Keep the reward comparison central; technical detail is optional. */
+.disclosure{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0;margin-top:18px}
+.disclosure>summary{padding:18px 22px;font-size:15px;font-weight:600;color:var(--text)}
+.disclosure-content{padding:0 22px 22px}
+.disclosure-content>.model-grid{margin-top:12px}
+.method-cards p{color:var(--muted);font-size:15px;margin:12px 0}
+.method-cards strong{font-size:15px;font-weight:600}
+.reward-usd{font-size:22px;margin:0 0 18px;color:var(--muted)}
+.share-explanation{font-size:15px;margin:22px 0}
+.reward-difference{grid-template-columns:repeat(2,minmax(0,1fr))}
+#history>.disclosure{margin-top:0}
+@media(max-width:650px){.disclosure>summary{padding:16px}.disclosure-content{padding:0 16px 16px}.method-cards{gap:12px}.reward-stats{gap:14px}}
