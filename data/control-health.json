@@ -1,0 +1,7 @@
+{
+  "updatedAt": "2026-12-03T08:56:01.849119Z",
+  "issues": [
+    "Registration import failed. Existing wallets retained; initialization deferred."
+  ],
+  "status": "DEGRADED"
+}
