@@ -4,10 +4,10 @@ on:
     inputs:
       action:
         type: choice
-        options: [telegram-test, initial-launch, new-cycle]
+        options: [telegram-test, initial-launch, new-cycle, start-now]
         required: true
       confirmation:
-        description: For launch/reset enter START NEW CYCLE (archives previous cycle)
+        description: Enter START NOW for start-now; START NEW CYCLE for launch/reset
         type: string
       program_id:
         description: New unique program ID (new-cycle only)
@@ -28,7 +28,7 @@ concurrency:
 jobs:
   admin:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 55
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -39,10 +39,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - run: pip install -r requirements.txt
       - run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - name: Apply explicit administrative request
+        id: administration
         env:
           ACTION: ${{ inputs.action }}
           CONFIRMATION: ${{ inputs.confirmation }}
@@ -51,19 +53,35 @@ jobs:
           END: ${{ inputs.end_utc }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
+          HELIUS_API_KEY_BACKUP: ${{ secrets.HELIUS_API_KEY_BACKUP }}
+          SOLANA_RPC_URL_BACKUP: ${{ secrets.SOLANA_RPC_URL_BACKUP }}
+          REGISTRATION_SYNC_SECRET: ${{ secrets.REGISTRATION_SYNC_SECRET }}
         run: |
           if [ "$ACTION" = 'telegram-test' ]; then
             python scripts/notifications.py --test
           elif [ "$ACTION" = 'initial-launch' ]; then
             python scripts/admin.py --first --days "$DAYS" --end "$END" --confirm "$CONFIRMATION"
+          elif [ "$ACTION" = 'start-now' ]; then
+            python scripts/admin.py --start-now --confirm "$CONFIRMATION"
           else
             python scripts/admin.py --program-id "$PROGRAM_ID" --days "$DAYS" --end "$END" --confirm "$CONFIRMATION"
           fi
+      - name: Commit administrative results
+        if: ${{ always() && steps.administration.outcome != 'skipped' }}
+        run: |
           git add config.json data
           if ! git diff --cached --quiet; then
             git commit -m 'Apply explicit program administration'
             git push
           fi
+      - name: Notify unresolved wallets
+        if: ${{ success() && inputs.action == 'start-now' }}
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          python scripts/notifications.py
       - run: python scripts/build_site.py
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v4

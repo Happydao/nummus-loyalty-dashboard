@@ -161,3 +161,17 @@ Per ripartire: **Program administration → new-cycle**. Inserisci un ID nuovo, 
 Per una nota correttiva: **Annotate an audit report** → ciclo, data, ID revisione e motivazione pubblica. Questo aggiunge una nota senza alterare saldi, punti o ban. Correzioni economiche richiedono un piano esplicito, revisione e replay coerente dei giorni successivi; non esiste un comando che riscriva silenziosamente gli audit.
 
 Per disattivare: chiudi registrazioni, imposta la conclusione se appropriato, disabilita i workflow schedulati dal menu di Actions e archivia il deployment Apps Script. Puoi lasciare GitHub Pages come archivio consultabile. Revoca solo le credenziali dedicate a questo progetto: il bot e la chiave Helius condivisi potrebbero servire alle altre dashboard.
+
+## Anticipare la partenza del ciclo corrente
+
+Dopo aver aperto la finestra iniziale, usa **Actions → Program administration → Run workflow**:
+
+- `action`: **start-now**
+- `confirmation`: **START NOW**
+- lascia vuoti `program_id` ed `end_utc`; `countdown_days` viene ignorato.
+
+L'azione termina il countdown e importa i wallet prima di eseguire immediatamente il primo snapshot reale. La precedente data programmata resta in `config.json` sotto `manualStart.previousProgramStart`; `programStart` diventa la data della richiesta e `effectiveStart` registra l'avvio effettivo dopo una inizializzazione valida. La fine del ciclo non cambia. Le registrazioni tardive seguono le impostazioni esistenti: con `allowLateRegistrations: true` rimangono aperte.
+
+Ogni wallet ammesso riceve subito punti pari al saldo verificato. Nessun saldo iniziale viene inventato. Il controllo serale dello stesso giorno non assegna nuovamente punti; il successivo accredito ordinario avviene il giorno seguente alle 21 italiane. Non sono giorni di 24 ore: questo ciclo conta una sola attribuzione per data italiana.
+
+Il comando rifiuta cicli già avviati, sospesi, conclusi o con un report già pubblicato per oggi. Non sovrascrive i report. Se il primo controllo lascia wallet PENDING, il report del giorno rimane immutabile e i controlli riprendono nei giorni successivi. Non usare `new-cycle` per riprovare il primo controllo. Verifica gli errori in Actions e nei report.

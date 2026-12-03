@@ -51,12 +51,16 @@ def rebuild_index(root):
     dump(root/'data/history-index.json',entries)
 
 
-def run(root,now,mode='daily',recover=False):
+def run(root,now,mode='daily',recover=False,initial_override=False):
     data=root/'data'; data.mkdir(exist_ok=True)
     state=load(data/'program-state.json',{})
     c=validate(load(root/'config.json'),state)
     local_day=now.astimezone(ZoneInfo(c['snapshotTimezone'])).date()
     due=scheduled(c,local_day)
+    if initial_override:
+        if mode!='daily' or not c.get('manualStart') or state.get('effectiveStart'):
+            raise ValueError('Immediate run is restricted to the explicitly requested first snapshot')
+        due=dt(c['programStart'])
     if mode=='daily' and now<due: return 'Not due'
     # Repair projections if a prior process died after committing its history directory.
     history=sorted((data/'history'/c['programId']).glob('*/snapshot.json'))

@@ -20,7 +20,7 @@ from update import run,make_snapshot,publish
 from import_registrations import merge
 from vault import parse_history
 from notifications import messages
-from admin import start_cycle
+from admin import start_cycle, start_now
 from openpyxl import load_workbook
 
 ROOT=Path(__file__).resolve().parents[1]
@@ -195,6 +195,35 @@ class ReportsTests(unittest.TestCase):
         self.assertEqual(len(msgs),1);self.assertIn(OTHER,msgs[0][1]);self.assertIn('No ban applied',msgs[0][1])
 
 class IntegrationTests(unittest.TestCase):
+    def test_start_now_before_evening_once(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=self.setup_root(tmp); c=load(root/'config.json')
+            c.update(registrationStart='2026-12-01T00:00:00Z',programStart='2026-12-13T20:00:00Z',registrationsEnabled=True,allowLateRegistrations=True)
+            dump(root/'config.json',c)
+            early=NOW.replace(hour=10)
+            with patch('update.RPC',return_value=self.fake_rpc()),patch('update.fetch_vault',return_value=VAULT),patch('update.fetch_registrations',return_value=[]):
+                start_now(root,early)
+                w=load(root/'data/wallets.json')[0]
+                self.assertEqual(w['pointsRaw'],'10000')
+                self.assertEqual(load(root/'config.json')['dailySnapshotTimeLocal'],'21:00')
+                self.assertTrue(load(root/'config.json')['allowLateRegistrations'])
+                self.assertEqual(load(root/'config.json')['manualStart']['previousProgramStart'],c['programStart'])
+                with self.assertRaises(ValueError):start_now(root,early+timedelta(minutes=1))
+                run(root,NOW)
+                self.assertEqual(load(root/'data/wallets.json')[0]['pointsRaw'],'10000')
+                run(root,NOW+timedelta(days=1))
+                self.assertEqual(load(root/'data/wallets.json')[0]['pointsRaw'],'20000')
+
+    def test_start_now_unknown_balance_stays_pending(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root=self.setup_root(tmp);c=load(root/'config.json');c['registrationStart']='2026-12-01T00:00:00Z';dump(root/'config.json',c)
+            rpc=self.fake_rpc();rpc.verified_balance.side_effect=RPCError('offline')
+            with patch('update.RPC',return_value=rpc),patch('update.fetch_vault',return_value=VAULT),patch('update.fetch_registrations',return_value=[]):
+                start_now(root,NOW.replace(hour=10))
+                w=load(root/'data/wallets.json')[0]
+                self.assertEqual(w['status'],'PENDING');self.assertEqual(w['pointsRaw'],'0')
+                with self.assertRaises(ValueError):start_now(root,NOW.replace(hour=11))
+
     def setup_root(self,tmp):
         root=Path(tmp);(root/'data').mkdir();c=config();c.update(programStart='2026-12-10T20:00:00Z');dump(root/'config.json',c);dump(root/'data/registrations.json',[{'programId':'beta-001','address':ADDRESS,'registeredAt':'2026-12-01T00:00:00Z'}]);return root
     def fake_rpc(self):

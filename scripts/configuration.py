@@ -26,7 +26,12 @@ def validate(c, state=None):
         assert type(c['notifications'][key]) is bool
     if c['programStart']:
         local=dt(c['programStart']).astimezone(ZoneInfo(c['snapshotTimezone']))
-        assert local.strftime('%H:%M') == c['dailySnapshotTimeLocal'] and local.second==0, 'Launch must match the daily snapshot time'
+        manual=c.get('manualStart')
+        if manual:
+            assert manual['requestedAt']==c['programStart'] and manual['reason']=='ADMIN_START_NOW', 'Invalid manual start record'
+            dt(manual['previousProgramStart'])
+        else:
+            assert local.strftime('%H:%M') == c['dailySnapshotTimeLocal'] and local.second==0, 'Launch must match the daily snapshot time'
     assert 1 <= c['registrationLimit'] <= 10000
     rpc = c['rpc']
     assert 1 <= rpc['maxAttemptsPerProvider'] <= 10
