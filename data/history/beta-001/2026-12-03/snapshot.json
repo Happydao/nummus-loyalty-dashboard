@@ -1,0 +1,294 @@
+{
+  "schemaVersion": 1,
+  "snapshotId": "beta-001:2026-12-03",
+  "programId": "beta-001",
+  "date": "2026-12-03",
+  "createdAt": "2026-12-03T09:42:31.315511Z",
+  "scheduledAt": "2026-12-03T09:42:31.315511Z",
+  "phase": "PROGRAM ACTIVE",
+  "health": "SUCCESS",
+  "issues": [],
+  "recovered": false,
+  "decimals": 6,
+  "config": {
+    "schemaVersion": 1,
+    "programName": "NUMMUS Loyalty Program",
+    "programId": "beta-001",
+    "betaMode": true,
+    "mint": "9JK2U7aEkp3tWaFNuaJowWRgNys5DVaKGxWk73VT5ray",
+    "registrationsEnabled": true,
+    "registrationStart": "2026-12-03T08:49:16.752836Z",
+    "registrationEnd": null,
+    "programStart": "2026-12-03T09:42:31.315511Z",
+    "programEnd": "2026-12-16T20:00:00Z",
+    "allowLateRegistrations": true,
+    "snapshotTimezone": "Europe/Rome",
+    "dailySnapshotTimeLocal": "21:00",
+    "defaultDistributionPercentage": 100,
+    "paused": false,
+    "pauseIntervals": [],
+    "announcement": "BETA test started early by the administrator. Daily checks remain at 21:00 Europe/Rome.",
+    "registrationEndpoint": "https://script.google.com/macros/s/AKfycbxGymEtVp3Ma0fCx84mFAeqD45cnMajqUKAkvSAR2_ETPDN6heA7uMlMETeScJC2AEu/exec",
+    "registrationLimit": 500,
+    "rpc": {
+      "maxAttemptsPerProvider": 5,
+      "initialRetryDelaySeconds": 30,
+      "maxRetryDelaySeconds": 240,
+      "fallbackEnabled": false,
+      "requestsPerSecond": 2,
+      "snapshotTimeoutSeconds": 2400
+    },
+    "errorPolicy": {
+      "useLastVerifiedBalance": true,
+      "awardPointsOnFallback": true,
+      "neverBanOnRpcError": true
+    },
+    "reports": {
+      "json": true,
+      "csv": true,
+      "xlsx": true,
+      "transactionEvidence": true
+    },
+    "notifications": {
+      "telegramEnabled": true,
+      "notifyEveryUnresolvedWallet": true,
+      "dailySummary": false
+    },
+    "vault": {
+      "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json",
+      "maxAgeHours": 36
+    },
+    "manualStart": {
+      "requestedAt": "2026-12-03T09:42:31.315511Z",
+      "previousProgramStart": "2026-12-06T20:00:00Z",
+      "reason": "ADMIN_START_NOW"
+    }
+  },
+  "state": {
+    "programId": "beta-001",
+    "effectiveStart": "2026-12-03T09:42:31.315511Z",
+    "decimals": 6,
+    "scheduledStart": "2026-12-03T09:42:31.315511Z",
+    "lastSnapshotDate": "2026-12-03",
+    "lastSnapshotAt": "2026-12-03T09:42:31.315511Z",
+    "config": {
+      "schemaVersion": 1,
+      "programName": "NUMMUS Loyalty Program",
+      "programId": "beta-001",
+      "betaMode": true,
+      "mint": "9JK2U7aEkp3tWaFNuaJowWRgNys5DVaKGxWk73VT5ray",
+      "registrationsEnabled": true,
+      "registrationStart": "2026-12-03T08:49:16.752836Z",
+      "registrationEnd": null,
+      "programStart": "2026-12-03T09:42:31.315511Z",
+      "programEnd": "2026-12-16T20:00:00Z",
+      "allowLateRegistrations": true,
+      "snapshotTimezone": "Europe/Rome",
+      "dailySnapshotTimeLocal": "21:00",
+      "defaultDistributionPercentage": 100,
+      "paused": false,
+      "pauseIntervals": [],
+      "announcement": "BETA test started early by the administrator. Daily checks remain at 21:00 Europe/Rome.",
+      "registrationEndpoint": "https://script.google.com/macros/s/AKfycbxGymEtVp3Ma0fCx84mFAeqD45cnMajqUKAkvSAR2_ETPDN6heA7uMlMETeScJC2AEu/exec",
+      "registrationLimit": 500,
+      "rpc": {
+        "maxAttemptsPerProvider": 5,
+        "initialRetryDelaySeconds": 30,
+        "maxRetryDelaySeconds": 240,
+        "fallbackEnabled": false,
+        "requestsPerSecond": 2,
+        "snapshotTimeoutSeconds": 2400
+      },
+      "errorPolicy": {
+        "useLastVerifiedBalance": true,
+        "awardPointsOnFallback": true,
+        "neverBanOnRpcError": true
+      },
+      "reports": {
+        "json": true,
+        "csv": true,
+        "xlsx": true,
+        "transactionEvidence": true
+      },
+      "notifications": {
+        "telegramEnabled": true,
+        "notifyEveryUnresolvedWallet": true,
+        "dailySummary": false
+      },
+      "vault": {
+        "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json",
+        "maxAgeHours": 36
+      },
+      "manualStart": {
+        "requestedAt": "2026-12-03T09:42:31.315511Z",
+        "previousProgramStart": "2026-12-06T20:00:00Z",
+        "reason": "ADMIN_START_NOW"
+      }
+    },
+    "phase": "PROGRAM ACTIVE"
+  },
+  "vault": {
+    "zecAmount": "81.88942358",
+    "zecPrice": "718.351583500721",
+    "vaultUsd": "58825.39710065",
+    "supply": "97507156.365548",
+    "marketPrice": "0.00499093355080513",
+    "sourceDate": "2026-12-03",
+    "sourceGeneratedAt": "2026-12-03T07:52:27.509Z",
+    "fetchedAt": "2026-12-03T09:42:31.315511Z",
+    "stale": false,
+    "official": {
+      "nav": "0.00060329",
+      "backing": "12.08771854",
+      "premium": "8.27285974"
+    },
+    "source": "NUMMUS NAV dashboard / current mint supply",
+    "error": null,
+    "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json"
+  },
+  "metrics": {
+    "eligibleSupply": "868417.555604",
+    "eligibleSupplyRaw": "868417555604",
+    "eligiblePointsRaw": "868417555604",
+    "eligibleWallets": 2,
+    "bannedWallets": 0,
+    "pendingWallets": 0,
+    "registeredWallets": 2,
+    "verifiedWallets": 2,
+    "fallbackWallets": 0,
+    "distributableZec": "81.88942358",
+    "distributableUsd": "58825.39710065428120440118",
+    "currentNav": "0.000603293125277099517143213629442053916378363809274899436582676",
+    "loyaltyNav": "0.0677386088305644183698477529103058692107798937766624767953889",
+    "currentBacking": "12.0877811562884295407937979194345476947818797431174391854389",
+    "loyaltyBacking": "1357.23323384333430835209006927112236218928032616198474742989",
+    "currentPremium": "8.27281688070411284223181489149066585928144628349069683409497",
+    "loyaltyPremium": "0.0736793039740309064058979200780479912326562239007750777866894",
+    "backingMultiplier": "112.281420079917686914712032857873229144756947706529036697394",
+    "navImprovement": "11128.1420079917686914712032857873229144756947706529036697394",
+    "backingDifference": "1345.14545268704587881129627135168781449449844641886730824445",
+    "eligibleSupplyPercentage": "0.890619302185737991626048950059430083302557321115147450111252",
+    "percentage": 100,
+    "distributionRoundingZec": "0E-8"
+  },
+  "wallets": [
+    {
+      "address": "85jTBVsk8sDA35LocJdTh41EN2Eep59RQ1jUw9EExsCw",
+      "registeredAt": "2026-12-03T09:05:49.412Z",
+      "status": "ELIGIBLE",
+      "ownershipVerified": false,
+      "pointsRaw": "38267711591",
+      "verifiedPointsRaw": "38267711591",
+      "fallbackPointsRaw": "0",
+      "eligiblePointsRaw": "38267711591",
+      "participationDays": 1,
+      "consecutiveFallbackDays": 0,
+      "lastVerifiedRaw": "38267711591",
+      "lastVerifiedAt": "2026-12-03T09:42:31.315511Z",
+      "lastVerifiedSlot": 476924656,
+      "effectiveRaw": "38267711591",
+      "initialRaw": "38267711591",
+      "admittedAt": "2026-12-03T09:42:31.315511Z",
+      "ban": null,
+      "tokenAccounts": [
+        "3C5js64nCRTDicLM28pSjqrZHQLuWagpyf21ub1JQgda"
+      ],
+      "previousRaw": null,
+      "previousVerifiedRaw": null,
+      "previousPointsRaw": "0",
+      "previousStatus": "PENDING",
+      "currentOnchainRaw": "38267711591",
+      "dailyPointsRaw": "38267711591",
+      "balanceChangeRaw": null,
+      "attempts": [
+        {
+          "wallet": "85jTBVsk8sDA35LocJdTh41EN2Eep59RQ1jUw9EExsCw",
+          "provider": "Helius",
+          "method": "getTokenAccountsByOwner",
+          "attempt": 1,
+          "result": "SUCCESS"
+        }
+      ],
+      "technicalNotes": "",
+      "checkedAt": "2026-12-03T09:42:31.315511Z",
+      "verification": "VERIFIED",
+      "dailyResult": "ADMITTED",
+      "checks": [
+        {
+          "raw": "38267711591",
+          "slot": 476924656,
+          "accounts": [
+            "3C5js64nCRTDicLM28pSjqrZHQLuWagpyf21ub1JQgda"
+          ],
+          "provider": "Helius"
+        }
+      ],
+      "rewards": {
+        "currentZec": "0.0321383676923625860093000908515101229022839881958601344395658",
+        "loyaltyZec": "3.60854156",
+        "currentUsd": "23.0866473229370762790418594143888655186392574858039824746742",
+        "loyaltyUsd": "2592.20154375416201846476",
+        "pointsShare": "0.0440660271594626154185524039610119903754695030470870895275250"
+      }
+    },
+    {
+      "address": "EKjb5grMX19c3cAZa5LQjqksDpqqVLTGZrswh79WkPdD",
+      "registeredAt": "2026-12-03T09:40:37.162Z",
+      "status": "ELIGIBLE",
+      "ownershipVerified": false,
+      "pointsRaw": "830149844013",
+      "verifiedPointsRaw": "830149844013",
+      "fallbackPointsRaw": "0",
+      "eligiblePointsRaw": "830149844013",
+      "participationDays": 1,
+      "consecutiveFallbackDays": 0,
+      "lastVerifiedRaw": "830149844013",
+      "lastVerifiedAt": "2026-12-03T09:42:31.315511Z",
+      "lastVerifiedSlot": 476924658,
+      "effectiveRaw": "830149844013",
+      "initialRaw": "830149844013",
+      "admittedAt": "2026-12-03T09:42:31.315511Z",
+      "ban": null,
+      "tokenAccounts": [
+        "9iJkkiZ66oG54Hrx7R2P22iQkXkRpCwajVfgJrmoR18M"
+      ],
+      "previousRaw": null,
+      "previousVerifiedRaw": null,
+      "previousPointsRaw": "0",
+      "previousStatus": "PENDING",
+      "currentOnchainRaw": "830149844013",
+      "dailyPointsRaw": "830149844013",
+      "balanceChangeRaw": null,
+      "attempts": [
+        {
+          "wallet": "EKjb5grMX19c3cAZa5LQjqksDpqqVLTGZrswh79WkPdD",
+          "provider": "Helius",
+          "method": "getTokenAccountsByOwner",
+          "attempt": 1,
+          "result": "SUCCESS"
+        }
+      ],
+      "technicalNotes": "",
+      "checkedAt": "2026-12-03T09:42:31.315511Z",
+      "verification": "VERIFIED",
+      "dailyResult": "ADMITTED",
+      "checks": [
+        {
+          "raw": "830149844013",
+          "slot": 476924658,
+          "accounts": [
+            "9iJkkiZ66oG54Hrx7R2P22iQkXkRpCwajVfgJrmoR18M"
+          ],
+          "provider": "Helius"
+        }
+      ],
+      "rewards": {
+        "currentZec": "0.697184645159756596302340063480799239747294029464423740523607",
+        "loyaltyZec": "78.28088202",
+        "currentUsd": "500.823693842899431557516413862856642903834462157722249915370",
+        "loyaltyUsd": "56233.19555690011918593642",
+        "pointsShare": "0.955933972840537384581447596038988009624530496952912910472475"
+      }
+    }
+  ]
+}
