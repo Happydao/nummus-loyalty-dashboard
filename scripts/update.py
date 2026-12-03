@@ -84,8 +84,12 @@ def run(root,now,mode='daily',recover=False):
         issues.append('Registration import failed. Existing wallets retained; initialization deferred.')
     dump(data/'registrations.json',registrations)
     if mode=='sync':
+        vault=fetch_vault(c['vault'],load(data/'vault.json',{}),now)
+        if vault.get('stale') or vault.get('error'):
+            issues.append(vault.get('error') or 'NAV source stale')
+        dump(data/'vault.json',vault)
         dump(data/'wallets.json',wallets)
-        dump(data/'metrics.json',calculate(wallets,load(data/'vault.json',{}),state.get('decimals'),c['defaultDistributionPercentage']))
+        dump(data/'metrics.json',calculate(wallets,vault,state.get('decimals'),c['defaultDistributionPercentage']))
         # config validation is independent of daily points; keep observed controls public.
         dump(data/'control-health.json',{'updatedAt':iso(now),'issues':issues,'status':'DEGRADED' if issues else 'SUCCESS'})
         return 'Registrations synchronized' if not issues else 'Registration sync degraded'

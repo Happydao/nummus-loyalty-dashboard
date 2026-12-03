@@ -225,8 +225,10 @@ class IntegrationTests(unittest.TestCase):
     def test_sync_never_awards(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=self.setup_root(tmp)
-            with patch('update.fetch_registrations',return_value=[]):run(root,NOW,mode='sync')
+            with patch('update.fetch_registrations',return_value=[]),patch('update.fetch_vault',return_value=VAULT):run(root,NOW,mode='sync')
             self.assertEqual(load(root/'data/wallets.json')[0]['pointsRaw'],'0')
+            self.assertEqual(load(root/'data/vault.json'),VAULT)
+            self.assertFalse((root/'data/history').exists())
     def test_new_cycle_archive(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=self.setup_root(tmp);c=load(root/'config.json');c['registrationEndpoint']='https://script.google.com/macros/s/test/exec';dump(root/'config.json',c)
