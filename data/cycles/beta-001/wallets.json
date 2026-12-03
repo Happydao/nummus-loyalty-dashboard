@@ -1,0 +1,120 @@
+[
+  {
+    "address": "85jTBVsk8sDA35LocJdTh41EN2Eep59RQ1jUw9EExsCw",
+    "registeredAt": "2026-12-03T09:05:49.412Z",
+    "status": "ELIGIBLE",
+    "ownershipVerified": false,
+    "pointsRaw": "38267711591",
+    "verifiedPointsRaw": "38267711591",
+    "fallbackPointsRaw": "0",
+    "eligiblePointsRaw": "38267711591",
+    "participationDays": 1,
+    "consecutiveFallbackDays": 0,
+    "lastVerifiedRaw": "38267711591",
+    "lastVerifiedAt": "2026-12-03T09:42:31.315511Z",
+    "lastVerifiedSlot": 476924656,
+    "effectiveRaw": "38267711591",
+    "initialRaw": "38267711591",
+    "admittedAt": "2026-12-03T09:42:31.315511Z",
+    "ban": null,
+    "tokenAccounts": [
+      "3C5js64nCRTDicLM28pSjqrZHQLuWagpyf21ub1JQgda"
+    ],
+    "previousRaw": null,
+    "previousVerifiedRaw": null,
+    "previousPointsRaw": "0",
+    "previousStatus": "PENDING",
+    "currentOnchainRaw": "38267711591",
+    "dailyPointsRaw": "38267711591",
+    "balanceChangeRaw": null,
+    "attempts": [
+      {
+        "wallet": "85jTBVsk8sDA35LocJdTh41EN2Eep59RQ1jUw9EExsCw",
+        "provider": "Helius",
+        "method": "getTokenAccountsByOwner",
+        "attempt": 1,
+        "result": "SUCCESS"
+      }
+    ],
+    "technicalNotes": "",
+    "checkedAt": "2026-12-03T09:42:31.315511Z",
+    "verification": "VERIFIED",
+    "dailyResult": "ADMITTED",
+    "checks": [
+      {
+        "raw": "38267711591",
+        "slot": 476924656,
+        "accounts": [
+          "3C5js64nCRTDicLM28pSjqrZHQLuWagpyf21ub1JQgda"
+        ],
+        "provider": "Helius"
+      }
+    ],
+    "rewards": {
+      "currentZec": "0.0321383676923625860093000908515101229022839881958601344395658",
+      "loyaltyZec": "3.60854156",
+      "currentUsd": "23.0866473229370762790418594143888655186392574858039824746742",
+      "loyaltyUsd": "2592.20154375416201846476",
+      "pointsShare": "0.0440660271594626154185524039610119903754695030470870895275250"
+    }
+  },
+  {
+    "address": "EKjb5grMX19c3cAZa5LQjqksDpqqVLTGZrswh79WkPdD",
+    "registeredAt": "2026-12-03T09:40:37.162Z",
+    "status": "ELIGIBLE",
+    "ownershipVerified": false,
+    "pointsRaw": "830149844013",
+    "verifiedPointsRaw": "830149844013",
+    "fallbackPointsRaw": "0",
+    "eligiblePointsRaw": "830149844013",
+    "participationDays": 1,
+    "consecutiveFallbackDays": 0,
+    "lastVerifiedRaw": "830149844013",
+    "lastVerifiedAt": "2026-12-03T09:42:31.315511Z",
+    "lastVerifiedSlot": 476924658,
+    "effectiveRaw": "830149844013",
+    "initialRaw": "830149844013",
+    "admittedAt": "2026-12-03T09:42:31.315511Z",
+    "ban": null,
+    "tokenAccounts": [
+      "9iJkkiZ66oG54Hrx7R2P22iQkXkRpCwajVfgJrmoR18M"
+    ],
+    "previousRaw": null,
+    "previousVerifiedRaw": null,
+    "previousPointsRaw": "0",
+    "previousStatus": "PENDING",
+    "currentOnchainRaw": "830149844013",
+    "dailyPointsRaw": "830149844013",
+    "balanceChangeRaw": null,
+    "attempts": [
+      {
+        "wallet": "EKjb5grMX19c3cAZa5LQjqksDpqqVLTGZrswh79WkPdD",
+        "provider": "Helius",
+        "method": "getTokenAccountsByOwner",
+        "attempt": 1,
+        "result": "SUCCESS"
+      }
+    ],
+    "technicalNotes": "",
+    "checkedAt": "2026-12-03T09:42:31.315511Z",
+    "verification": "VERIFIED",
+    "dailyResult": "ADMITTED",
+    "checks": [
+      {
+        "raw": "830149844013",
+        "slot": 476924658,
+        "accounts": [
+          "9iJkkiZ66oG54Hrx7R2P22iQkXkRpCwajVfgJrmoR18M"
+        ],
+        "provider": "Helius"
+      }
+    ],
+    "rewards": {
+      "currentZec": "0.697184645159756596302340063480799239747294029464423740523607",
+      "loyaltyZec": "78.28088202",
+      "currentUsd": "500.823693842899431557516413862856642903834462157722249915370",
+      "loyaltyUsd": "56233.19555690011918593642",
+      "pointsShare": "0.955933972840537384581447596038988009624530496952912910472475"
+    }
+  }
+]
