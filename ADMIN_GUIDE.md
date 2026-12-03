@@ -58,9 +58,9 @@ Un futuro provider secondario può usare `SOLANA_RPC_URL_BACKUP` oppure `HELIUS_
 
 Il sito previsto è `https://happydao.github.io/nummus-loyalty-dashboard/`. Consideralo pubblicato soltanto quando il deployment è verde e il sito risponde.
 
-## 4. Prima apertura con countdown
+## 4. Apertura e countdown solo dopo autorizzazione
 
-Il file consegnato tiene chiuse le registrazioni perché i servizi esterni non sono ancora configurati. Non è un ciclo già avviato. L'apertura avviene mediante l'azione seguente, associata alla pubblicazione di lancio.
+La prima pubblicazione deve mantenere `registrationsEnabled: false`, `registrationStart: null` e `programStart: null`. Pubblicare il sito o configurare Google non autorizza l'apertura. Esegui l'azione seguente soltanto dopo l'autorizzazione esplicita dell'amministratore ad aprire le registrazioni e avviare il countdown.
 
 1. Completa prima i controlli dell'ambiente separato in `ACCEPTANCE.md`.
 2. Verifica `registrationEndpoint` e tutti i Secrets.

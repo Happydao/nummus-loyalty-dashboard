@@ -7,7 +7,7 @@ Public BETA dashboard for the proposed NUMMUS Long-Term Holder Program. Real Sol
 ## Agreed rules
 
 - Mint: `9JK2U7aEkp3tWaFNuaJowWRgNys5DVaKGxWk73VT5ray`.
-- Initial registration opens with launch publication; default countdown is five calendar days, ending at 21:00 Europe/Rome. Late registration remains open.
+- Initial publication keeps registrations closed and the countdown unset. Opening registration and starting the countdown require explicit administrator authorization. Once authorized, the default countdown is five calendar days, ending at 21:00 Europe/Rome. Late registration is enabled after opening.
 - All balances are checked at the daily run, scheduled for 21:00 Europe/Rome (20:00 UTC in winter; 19:00 UTC in summer). The UI displays UTC.
 - Positive first verified balance admits a wallet and earns its first day's points immediately. One token per credited daily snapshot equals one point. This is a discrete snapshot convention, not a claim of 24 hours of prior possession.
 - Unchanged or increased aggregate balance earns points. A confirmed decrease permanently bans that wallet for the cycle. Repurchase does not restore eligibility.
