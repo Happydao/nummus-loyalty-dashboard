@@ -178,7 +178,7 @@ Il comando rifiuta cicli già avviati, sospesi, conclusi o con un report già pu
 
 ## Avvii automatici e recupero
 
-Il sync delle registrazioni è richiesto ogni 30 minuti, ai minuti 17 e 47 di ogni ora. Lo snapshot giornaliero è richiesto ogni 20 minuti; lo script ammette il controllo dalla soglia configurata e pubblica una sola attribuzione per data. Gli orari sono richieste a GitHub e non garantiscono l'avvio puntuale.
+Gli avvii di riserva Loyalty sono due al giorno per workflow: sync alle 08:17 e 20:17 UTC; snapshot alle 08:37 e 20:37 UTC. Nummus.VaultDAO fornisce i richiami orari dopo la configurazione di `LOYALTY_DISPATCH_TOKEN` e la pubblicazione del workflow; lo script ammette il controllo dalla soglia configurata e pubblica una sola attribuzione per data. Gli orari sono richieste a GitHub e non garantiscono l'avvio puntuale.
 
 Le esecuzioni giornaliere programmate attivano automaticamente `--recover`: le giornate mancanti dopo uno snapshot precedente vengono ricostruite con gli ultimi saldi verificati disponibili, come FALLBACK, senza verifiche on-chain inventate o doppie attribuzioni. Il recupero non può ammettere retroattivamente un wallet mai verificato. L'esecuzione manuale conserva l'opzione di recupero esplicita.
 
@@ -188,6 +188,6 @@ La modifica dei cron permette di osservare nuovamente la pianificazione; non dim
 
 ## Tentativi dalla mattina
 
-Il ciclo in preparazione usa `dailySnapshotTimeLocal: "09:00"`. La partenza del 6 dicembre è allineata alle 09:00 italiane (08:00 UTC); la fine rimane invariata. Il workflow richiede un avvio ogni 20 minuti, tutto il giorno. Prima delle 09:00 italiane può recuperare giornate precedenti mancanti, ma non attribuisce i punti della giornata corrente. Dopo un report già pubblicato per oggi esce prima delle dipendenze, delle API e del deployment. GitHub può ancora avviare il breve controllo preliminare: non vengono disattivate le pianificazioni del giorno successivo.
+Il ciclo in preparazione usa `dailySnapshotTimeLocal: "09:00"`. La partenza del 6 dicembre è allineata alle 09:00 italiane (08:00 UTC); la fine rimane invariata. La pianificazione propria richiede due avvii di riserva al giorno, alle 08:37 e 20:37 UTC; i richiami orari aggiuntivi arrivano da Nummus.VaultDAO. Prima delle 09:00 italiane può recuperare giornate precedenti mancanti, ma non attribuisce i punti della giornata corrente. Dopo un report già pubblicato per oggi esce prima delle dipendenze, delle API e del deployment. GitHub può ancora avviare il breve controllo preliminare: non vengono disattivate le pianificazioni del giorno successivo.
 
 Un report DEGRADED con fallback è una pubblicazione valida e definitiva della giornata. I tentativi non riscrivono i punti per ottenere verifiche successive. Se manca un report, il successivo avvio prova ancora; i giorni saltati vengono recuperati automaticamente nelle esecuzioni programmate. Questo aumenta le opportunità di avvio, ma non garantisce che GitHub esegua il cron.

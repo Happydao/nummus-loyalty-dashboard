@@ -1,8 +1,8 @@
 name: Daily snapshot
 on:
   schedule:
-    # Requests every 20 minutes; preflight enforces daily start and recovery.
-    - cron: '*/20 * * * *'
+    # Backup launches; preflight enforces daily start and recovery. Times are UTC.
+    - cron: '37 8,20 * * *'
   workflow_dispatch:
     inputs:
       recover_missing_days:
