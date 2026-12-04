@@ -1,17 +1,17 @@
 {
   "zecAmount": "82.13059797",
-  "zecPrice": "949.1903533911536",
-  "vaultUsd": "77957.57131137",
-  "supply": "97507131.365548",
-  "marketPrice": "0.00541709713103805",
+  "zecPrice": "900.6080048605967",
+  "vaultUsd": "73967.47397577",
+  "supply": "97463028.485745",
+  "marketPrice": "0.005272633378421384",
   "sourceDate": "2026-12-04",
-  "sourceGeneratedAt": "2026-12-04T00:58:26.420Z",
-  "fetchedAt": "2026-12-04T11:35:03.339482Z",
+  "sourceGeneratedAt": "2026-12-04T15:05:36.300Z",
+  "fetchedAt": "2026-12-04T17:55:48.016569Z",
   "stale": false,
   "official": {
-    "nav": "0.00079951",
-    "backing": "14.75901171",
-    "premium": "6.77552142"
+    "nav": "0.00075893",
+    "backing": "14.39375632",
+    "premium": "6.94745679"
   },
   "source": "NUMMUS NAV dashboard / current mint supply",
   "error": null,
