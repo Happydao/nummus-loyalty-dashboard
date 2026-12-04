@@ -51,5 +51,57 @@
       "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json"
     },
     "decimals": 6
+  },
+  {
+    "snapshotId": "beta-003:2026-12-04",
+    "programId": "beta-003",
+    "date": "2026-12-04",
+    "createdAt": "2026-12-04T11:32:11.199942Z",
+    "path": "data/history/beta-003/2026-12-04",
+    "health": "SUCCESS",
+    "metrics": {
+      "eligibleSupply": null,
+      "eligibleSupplyRaw": "0",
+      "eligiblePointsRaw": "0",
+      "eligibleWallets": 0,
+      "bannedWallets": 0,
+      "pendingWallets": 60,
+      "registeredWallets": 60,
+      "verifiedWallets": 0,
+      "fallbackWallets": 0,
+      "distributableZec": "82.13059797",
+      "distributableUsd": "77957.571311371062476118192",
+      "currentNav": "0.000799506356300372666520457508884963485820533143214681914537712",
+      "loyaltyNav": null,
+      "currentBacking": "14.7589444486694563601270375807100356019271269490579980286050",
+      "loyaltyBacking": null,
+      "currentPremium": "6.77555229967785182760566525649859071755873943133846477708773",
+      "loyaltyPremium": null,
+      "backingMultiplier": null,
+      "navImprovement": null,
+      "backingDifference": null,
+      "eligibleSupplyPercentage": null,
+      "percentage": 100
+    },
+    "vault": {
+      "zecAmount": "82.13059797",
+      "zecPrice": "949.1903533911536",
+      "vaultUsd": "77957.57131137",
+      "supply": "97507131.365548",
+      "marketPrice": "0.00541709713103805",
+      "sourceDate": "2026-12-04",
+      "sourceGeneratedAt": "2026-12-04T00:58:26.420Z",
+      "fetchedAt": "2026-12-04T11:32:11.199942Z",
+      "stale": false,
+      "official": {
+        "nav": "0.00079951",
+        "backing": "14.75901171",
+        "premium": "6.77552142"
+      },
+      "source": "NUMMUS NAV dashboard / current mint supply",
+      "error": null,
+      "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json"
+    },
+    "decimals": null
   }
 ]
