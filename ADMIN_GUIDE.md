@@ -175,3 +175,19 @@ L'azione termina il countdown e importa i wallet prima di eseguire immediatament
 Ogni wallet ammesso riceve subito punti pari al saldo verificato. Nessun saldo iniziale viene inventato. Il controllo serale dello stesso giorno non assegna nuovamente punti; il successivo accredito ordinario avviene il giorno seguente alle 21 italiane. Non sono giorni di 24 ore: questo ciclo conta una sola attribuzione per data italiana.
 
 Il comando rifiuta cicli già avviati, sospesi, conclusi o con un report già pubblicato per oggi. Non sovrascrive i report. Se il primo controllo lascia wallet PENDING, il report del giorno rimane immutabile e i controlli riprendono nei giorni successivi. Non usare `new-cycle` per riprovare il primo controllo. Verifica gli errori in Actions e nei report.
+
+## Avvii automatici e recupero
+
+Il sync delle registrazioni è richiesto ogni 30 minuti, ai minuti 17 e 47 di ogni ora. Lo snapshot giornaliero è richiesto ogni 20 minuti; lo script ammette il controllo dalla soglia configurata e pubblica una sola attribuzione per data. Gli orari sono richieste a GitHub e non garantiscono l'avvio puntuale.
+
+Le esecuzioni giornaliere programmate attivano automaticamente `--recover`: le giornate mancanti dopo uno snapshot precedente vengono ricostruite con gli ultimi saldi verificati disponibili, come FALLBACK, senza verifiche on-chain inventate o doppie attribuzioni. Il recupero non può ammettere retroattivamente un wallet mai verificato. L'esecuzione manuale conserva l'opzione di recupero esplicita.
+
+Ogni snapshot importa direttamente le registrazioni dal foglio prima delle verifiche: la comparsa nel registro pubblico durante il countdown non è un prerequisito per l'ammissione. Un errore di importazione durante l'inizializzazione impedisce l'avvio e i primi punti; viene segnalato nel report. Un report già pubblicato resta immutabile.
+
+La modifica dei cron permette di osservare nuovamente la pianificazione; non dimostra né risolve da sola la causa di precedenti attivazioni mancanti. Verificare esecuzioni con evento Scheduled, non soltanto successi manuali.
+
+## Tentativi dalla mattina
+
+Il ciclo in preparazione usa `dailySnapshotTimeLocal: "09:00"`. La partenza del 6 dicembre è allineata alle 09:00 italiane (08:00 UTC); la fine rimane invariata. Il workflow richiede un avvio ogni 20 minuti, tutto il giorno. Prima delle 09:00 italiane può recuperare giornate precedenti mancanti, ma non attribuisce i punti della giornata corrente. Dopo un report già pubblicato per oggi esce prima delle dipendenze, delle API e del deployment. GitHub può ancora avviare il breve controllo preliminare: non vengono disattivate le pianificazioni del giorno successivo.
+
+Un report DEGRADED con fallback è una pubblicazione valida e definitiva della giornata. I tentativi non riscrivono i punti per ottenere verifiche successive. Se manca un report, il successivo avvio prova ancora; i giorni saltati vengono recuperati automaticamente nelle esecuzioni programmate. Questo aumenta le opportunità di avvio, ma non garantisce che GitHub esegua il cron.

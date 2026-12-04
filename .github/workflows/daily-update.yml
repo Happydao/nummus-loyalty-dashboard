@@ -1,8 +1,8 @@
 name: Daily snapshot
 on:
   schedule:
-    # Covers both Italian daylight-saving offsets; Python gates the actual 21:00 check.
-    - cron: '0,20,40 19,20,21 * * *'
+    # Requests every 20 minutes; preflight enforces daily start and recovery.
+    - cron: '*/20 * * * *'
   workflow_dispatch:
     inputs:
       recover_missing_days:
@@ -31,19 +31,24 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
+      - name: Check whether today's report is still missing
+        id: gate
+        run: python scripts/daily_gate.py >> "$GITHUB_OUTPUT"
       - run: pip install -r requirements.txt
+        if: steps.gate.outputs.run == 'true'
       - name: Configure bot identity
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
       - name: Update balances and generate immutable reports
+        if: steps.gate.outputs.run == 'true'
         id: update
         env:
           HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
           HELIUS_API_KEY_BACKUP: ${{ secrets.HELIUS_API_KEY_BACKUP }}
           SOLANA_RPC_URL_BACKUP: ${{ secrets.SOLANA_RPC_URL_BACKUP }}
           REGISTRATION_SYNC_SECRET: ${{ secrets.REGISTRATION_SYNC_SECRET }}
-          RECOVER: ${{ inputs.recover_missing_days }}
+          RECOVER: ${{ github.event_name == 'schedule' || inputs.recover_missing_days }}
         run: |
           if [ "$RECOVER" = 'true' ]; then
             python scripts/update.py --recover
@@ -52,7 +57,7 @@ jobs:
           fi
       - name: Commit complete reports or failure health
         id: commit
-        if: always()
+        if: ${{ always() && steps.gate.outputs.run == 'true' }}
         run: |
           git add data
           if ! git diff --cached --quiet; then
@@ -60,7 +65,7 @@ jobs:
             git push
           fi
       - name: Wallet error notifications
-        if: success()
+        if: ${{ success() && steps.gate.outputs.run == 'true' }}
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}

@@ -59,7 +59,8 @@ def validate(c, state=None):
                 after = [p for p in c.get(k,[]) if dt(p['start']) <= cutoff]
                 assert before == after, 'Past pause intervals are immutable'
             assert previous['snapshotTimezone'] == c['snapshotTimezone']
-            assert previous['dailySnapshotTimeLocal'] == c['dailySnapshotTimeLocal'], 'Snapshot time locked for active cycle'
+            if state.get('effectiveStart'):
+                assert previous['dailySnapshotTimeLocal'] == c['dailySnapshotTimeLocal'], 'Snapshot time locked for active cycle'
             assert not c.get('programEnd') or dt(c['programEnd']) > cutoff or c['programEnd'] == previous.get('programEnd'), 'Cannot backdate program end'
     return c
 

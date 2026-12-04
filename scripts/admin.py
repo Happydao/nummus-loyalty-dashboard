@@ -23,7 +23,7 @@ def start_now(root,now=None):
     if not c.get('manualStart'):
         c['manualStart']={'requestedAt':iso(now),'previousProgramStart':c['programStart'],'reason':'ADMIN_START_NOW'}
         c['programStart']=iso(now)
-        c['announcement']='BETA test started early by the administrator. Daily checks remain at 21:00 Europe/Rome.'
+        c['announcement']='BETA test started early by the administrator. Daily checks follow the configured schedule.'
         validate(c,state)
         dump(root/'config.json',c)
     from update import run
@@ -46,7 +46,7 @@ def start_cycle(root,program_id,days,end=None,first=False,now=None):
     if not first and not program_id: raise ValueError('New program ID required')
     c.update(programId=program_id,registrationsEnabled=True,registrationStart=iso(now),registrationEnd=None,
         programStart=iso(scheduled(c,now.astimezone(ZoneInfo(c['snapshotTimezone'])).date()+timedelta(days=days))),
-        programEnd=end or None,paused=False,pauseIntervals=[],announcement='Registration is open. Daily checks run at 21:00 Europe/Rome. Rewards are simulated.')
+        programEnd=end or None,paused=False,pauseIntervals=[],announcement='Registration is open. One daily check; actual check time may vary. Rewards are simulated.')
     c.pop('manualStart',None)
     validate(c)
     if not c.get('registrationEndpoint'): raise ValueError('Configure Apps Script before launch')

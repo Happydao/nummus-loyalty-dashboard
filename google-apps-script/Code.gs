@@ -68,7 +68,7 @@ function registerWallet(payload) {
     const registeredAt=new Date(now).toISOString();
     sheet.appendRow([c.programId,payload.address,registeredAt,'public-history-v1']);
     SpreadsheetApp.flush();
-    return {ok:true,message:'Registration saved. PENDING admission: balance verification runs at 21:00 Europe/Rome after program launch. Ownership is unverified.',registeredAt:registeredAt};
+    return {ok:true,message:'Registration saved. PENDING admission: balances are checked daily after program launch. Ownership is unverified.',registeredAt:registeredAt};
   } catch(e) {return {ok:false,message:'Registration unavailable. No success is confirmed. Please retry later.'};}
   finally {lock.releaseLock();}
 }

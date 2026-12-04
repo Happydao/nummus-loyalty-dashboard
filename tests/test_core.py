@@ -355,3 +355,32 @@ class AdditionalSafetyTests(unittest.TestCase):
             with patch.object(notifications,'ROOT',root),patch('sys.argv',['notifications.py','--test']),patch.dict('os.environ',{'TELEGRAM_BOT_TOKEN':'test','TELEGRAM_CHAT_ID':'test'}),patch.object(notifications,'commit_ledger'),patch.object(notifications,'send',side_effect=TimeoutError()) as send:
                 notifications.main();notifications.main();self.assertEqual(send.call_count,1)
                 self.assertEqual(load(root/'data/notification-ledger.json')['telegram-test-once']['status'],'DELIVERY_UNCERTAIN')
+
+class DailyGateTests(unittest.TestCase):
+    def test_overnight_recovery_does_not_award_today(self):
+        from daily_gate import should_run
+        helper=IntegrationTests()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=helper.setup_root(tmp)
+            c=load(root/'config.json');c['registrationStart']='2026-12-01T00:00:00Z';dump(root/'config.json',c)
+            with patch('update.RPC',return_value=helper.fake_rpc()),patch('update.fetch_vault',return_value=VAULT),patch('update.fetch_registrations',return_value=[]):
+                run(root,NOW)
+                overnight=dt('2026-12-12T01:00:00Z')
+                self.assertTrue(should_run(root,overnight))
+                run(root,overnight,recover=True)
+                self.assertEqual(load(root/'data/program-state.json')['lastSnapshotDate'],'2026-12-11')
+                self.assertEqual(load(root/'data/wallets.json')[0]['pointsRaw'],'20000')
+                self.assertFalse(should_run(root,overnight))
+                self.assertFalse((root/'data/history/beta-001/2026-12-12').exists())
+
+    def test_morning_gate_and_completed_report(self):
+        from daily_gate import should_run
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'data').mkdir()
+            c=config();c.update(registrationStart='2026-12-01T00:00:00Z',dailySnapshotTimeLocal='09:00',programStart='2026-12-06T08:00:00Z')
+            dump(root/'config.json',c)
+            self.assertFalse(should_run(root,dt('2026-12-06T07:59:00Z')))
+            self.assertTrue(should_run(root,dt('2026-12-06T08:07:00Z')))
+            dump(root/'data/history/beta-001/2026-12-06/snapshot.json',{'health':'DEGRADED'})
+            self.assertFalse(should_run(root,dt('2026-12-06T08:37:00Z')))
+            self.assertTrue(should_run(root,dt('2026-12-07T08:07:00Z')))

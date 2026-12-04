@@ -61,7 +61,10 @@ def run(root,now,mode='daily',recover=False,initial_override=False):
         if mode!='daily' or not c.get('manualStart') or state.get('effectiveStart'):
             raise ValueError('Immediate run is restricted to the explicitly requested first snapshot')
         due=dt(c['programStart'])
-    if mode=='daily' and now<due: return 'Not due'
+    before_due=mode=='daily' and now<due
+    last=state.get('lastSnapshotDate')
+    if before_due and not (recover and last and datetime.fromisoformat(last).date()<local_day-timedelta(days=1)):
+        return 'Not due'
     # Repair projections if a prior process died after committing its history directory.
     history=sorted((data/'history'/c['programId']).glob('*/snapshot.json'))
     if history:
@@ -128,6 +131,7 @@ def run(root,now,mode='daily',recover=False,initial_override=False):
             publish(root,snapshot); state=snapshot['state']
             wallets += future
             missing+=timedelta(days=1)
+    if before_due: return 'Missing previous days recovered; today is not due'
     operational=phase(c,state,now)
     active=operational in ('INITIALIZING','PROGRAM ACTIVE')
     rpc=RPC(c['rpc'])

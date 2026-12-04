@@ -1,7 +1,7 @@
 name: Sync registrations
 on:
   schedule:
-    - cron: '13 * * * *'
+    - cron: '17,47 * * * *'
   workflow_dispatch:
 permissions:
   contents: write
