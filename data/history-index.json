@@ -103,5 +103,57 @@
       "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json"
     },
     "decimals": null
+  },
+  {
+    "snapshotId": "beta-003:2026-12-05",
+    "programId": "beta-003",
+    "date": "2026-12-05",
+    "createdAt": "2026-12-05T13:00:18.190894Z",
+    "path": "data/history/beta-003/2026-12-05",
+    "health": "SUCCESS",
+    "metrics": {
+      "eligibleSupply": null,
+      "eligibleSupplyRaw": "0",
+      "eligiblePointsRaw": "0",
+      "eligibleWallets": 0,
+      "bannedWallets": 0,
+      "pendingWallets": 69,
+      "registeredWallets": 69,
+      "verifiedWallets": 0,
+      "fallbackWallets": 0,
+      "distributableZec": "82.13059797",
+      "distributableUsd": "69137.900662941194040827607",
+      "currentNav": "0.000709375665184191810210661176556328485850513690591905551748657",
+      "loyaltyNav": null,
+      "currentBacking": "16.3665911674409194397874735831683098856368664990965427264150",
+      "loyaltyBacking": null,
+      "currentPremium": "6.11000781878979397954934696202903789186813863917370643816701",
+      "loyaltyPremium": null,
+      "backingMultiplier": null,
+      "navImprovement": null,
+      "backingDifference": null,
+      "eligibleSupplyPercentage": null,
+      "percentage": 100
+    },
+    "vault": {
+      "zecAmount": "82.13059797",
+      "zecPrice": "841.8044233428731",
+      "vaultUsd": "69137.90066294",
+      "supply": "97463028.485745",
+      "marketPrice": "0.004334290860734623",
+      "sourceDate": "2026-12-05",
+      "sourceGeneratedAt": "2026-12-05T03:25:21.511Z",
+      "fetchedAt": "2026-12-05T13:00:18.190894Z",
+      "stale": false,
+      "official": {
+        "nav": "0.00070938",
+        "backing": "16.36669118",
+        "premium": "6.10997048"
+      },
+      "source": "NUMMUS NAV dashboard / current mint supply",
+      "error": null,
+      "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json"
+    },
+    "decimals": null
   }
 ]
