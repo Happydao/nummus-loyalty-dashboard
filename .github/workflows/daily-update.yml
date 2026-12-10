@@ -10,6 +10,7 @@ on:
         type: boolean
         default: false
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -73,12 +74,9 @@ jobs:
       - name: Package published data
         if: ${{ always() && steps.commit.outcome == 'success' }}
         run: python scripts/build_site.py
-      - uses: actions/configure-pages@v5
+      - name: Publish site after artifact verification
         if: ${{ always() && steps.commit.outcome == 'success' }}
-      - uses: actions/upload-pages-artifact@v4
-        if: ${{ always() && steps.commit.outcome == 'success' }}
-        with:
-          path: .site
-      - uses: actions/deploy-pages@v4
-        if: ${{ always() && steps.commit.outcome == 'success' }}
+        uses: ./.github/actions/publish-pages
         id: deployment
+        with:
+          token: ${{ github.token }}

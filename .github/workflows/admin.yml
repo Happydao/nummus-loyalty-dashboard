@@ -19,6 +19,7 @@ on:
         description: Optional end timestamp in ISO UTC, e.g. YYYY-MM-DDTHH:MM:SSZ
         type: string
 permissions:
+  actions: read
   contents: write
   pages: write
   id-token: write
@@ -83,9 +84,8 @@ jobs:
         run: |
           python scripts/notifications.py
       - run: python scripts/build_site.py
-      - uses: actions/configure-pages@v5
-      - uses: actions/upload-pages-artifact@v4
-        with:
-          path: .site
-      - uses: actions/deploy-pages@v4
+      - name: Publish site after artifact verification
+        uses: ./.github/actions/publish-pages
         id: deployment
+        with:
+          token: ${{ github.token }}
