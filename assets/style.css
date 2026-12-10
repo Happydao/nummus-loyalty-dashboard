@@ -85,3 +85,20 @@ footer{max-width:1276px;padding:32px 28px}
 .pagination{flex-wrap:wrap;justify-content:center;gap:10px}
 .toolbar input,.toolbar select{min-width:0;max-width:100%}
 }
+
+/* The mobile registry keeps compact, scrollable rows with three columns. */
+.wallet-address-short{display:none}
+@media(max-width:800px){
+#participants .wallet-desktop{display:block}
+#participants .wallet-mobile{display:none}
+#participants .table-scroll{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch}
+#participants table{font-size:12px;width:100%;white-space:nowrap}
+#participants th,#participants td{padding:10px 8px}
+#participants th:nth-child(n+4),#participants td:nth-child(n+4){display:none}
+#participants th:first-child,#participants td:first-child{position:static;box-shadow:none}
+#participants .wallet-address-full{display:none}
+#participants .wallet-address-short{display:inline}
+#participants .wallet-link{font-size:12px}
+#participants .copy{min-height:36px;padding:8px 4px;font-size:12px}
+#participants .badge{font-size:10px;letter-spacing:.3px;padding:4px 5px}
+}
