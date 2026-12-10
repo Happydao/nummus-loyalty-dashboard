@@ -10,7 +10,7 @@ const card=(w,type,title,explanation,fields,extra='')=>`<article class="audit-ev
 const section=(title,rows,intro,empty)=>`<details class="audit-section"><summary><span>${esc(title)}</span> <span class="audit-count">${rows.length}</span></summary><p class="audit-section-intro">${esc(intro)}</p><div class="audit-event-list">${rows.join('')||`<p class="muted">${esc(empty)}</p>`}</div></details>`;
 
 export function auditGroups(snapshot){
-    const rows=snapshot.wallets||[];
+    const rows=(snapshot.wallets||[]).filter(w=>w.status!=='EXPIRED');
     return {
         bans:rows.filter(w=>w.dailyResult==='NEWLY BANNED'),
         increases:rows.filter(w=>w.dailyResult==='INCREASED'),

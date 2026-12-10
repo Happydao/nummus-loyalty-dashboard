@@ -17,7 +17,7 @@ COLUMNS=[('Snapshot Date','date'),('Snapshot Time UTC','time'),('Wallet Address'
 ('Current Model ZEC Reward','currentZec'),('Loyalty Model ZEC Reward','loyaltyZec'),('Current Model USD Reward','currentUsd'),
 ('Loyalty Model USD Reward','loyaltyUsd'),('Reward Difference USD','rewardDifference'),('Technical Notes','technicalNotes'),
 ('DAO Treasury Balance Exception','balanceDecreaseExempt'),('Administrative Points Adjustment','pointsAdjustmentRaw'),
-('Adjustment Reason','adjustmentReason')]
+('Adjustment Reason','adjustmentReason'),('Registration Expired UTC','expiredAt'),('Registration Expiry Reason','expiryReason')]
 
 
 def report_row(w,s):

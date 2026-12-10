@@ -53,5 +53,6 @@
     "policyId": "dao-treasury-exception-v1",
     "effectiveFromLocalDate": "2026-12-11",
     "restoreHistoricalPoints": true
-  }
+  },
+  "pendingRegistrationExpiryDays": 5
 }

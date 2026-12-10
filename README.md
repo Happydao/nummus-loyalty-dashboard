@@ -84,3 +84,6 @@ Operational updates use one workflow: **Loyalty cycle - Sync, Daily, Watchdog**.
 
 
 DAO treasury exception: from the 11 December 2026 Italian reporting day, only `EKjb5grMX19c3cAZa5LQjqksDpqqVLTGZrswh79WkPdD` is exempt from balance-decrease bans. Its points participate in simulated rewards. A previously banned treasury is reinstated through a one-time adjustment in a new report, using documented historical balances without rewriting past reports. See ADMIN_GUIDE.md for the recovery evidence and accounting fields.
+
+
+Pending registrations expire after five days only when an active daily check verifies a zero NUMMUS balance. Expired registrations are hidden from current dashboard lists and no longer monitored; audit history is retained. RPC errors never expire a registration. Updated Apps Script code allows a genuinely expired registration to renew, while banned wallets remain excluded.

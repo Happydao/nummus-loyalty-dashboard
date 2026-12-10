@@ -55,6 +55,7 @@ def start_cycle(root,program_id,days,end=None,first=False,now=None):
         for p in (root/'data').glob('*.json'): shutil.copy2(p,archive/p.name)
         shutil.copy2(root/'config.json',archive/'config.json')
     dump(root/'config.json',c)
+    dump(root/'data/expired-registrations.json',{'programId':program_id,'updatedAt':iso(now),'registrations':[]})
     for name,value in [('wallets',[]),('registrations',[]),('metrics',{}),('program-state',{'programId':program_id,'effectiveStart':None,'decimals':None}),('health',{'status':'SUCCESS','updatedAt':iso(now),'issues':[]})]: dump(root/'data'/(name+'.json'),value)
 
 if __name__=='__main__':

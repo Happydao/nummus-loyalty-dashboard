@@ -11,7 +11,7 @@ from pathlib import Path
 from zoneinfo import ZoneInfo
 from common import ROOT, load, dump, dt, iso
 from configuration import validate, phase, paused_at, scheduled, snapshot_due
-from import_registrations import fetch_registrations, merge
+from import_registrations import fetch_registrations, merge, merge_rows, save_expired_index
 from engine import transition
 from treasury_exception import exempt, apply as apply_treasury, annotate as annotate_treasury
 from rpc_client import RPC
@@ -26,6 +26,7 @@ def project(root,snapshot):
     for name,value in [('wallets',snapshot['wallets']),('metrics',snapshot['metrics']),('vault',snapshot['vault']),
         ('program-state',snapshot['state']),('health',{'status':snapshot['health'],'updatedAt':snapshot['createdAt'],
         'snapshotId':snapshot['snapshotId'],'issues':snapshot['issues']})]: dump(data/(name+'.json'),value)
+    save_expired_index(root,snapshot['programId'],snapshot['wallets'],dt(snapshot['createdAt']))
 
 
 def publish(root,snapshot):
@@ -84,10 +85,8 @@ def run(root,now,mode='daily',recover=False,initial_override=False,registrations
         dump(data/'config-journal.json',journal)
     if not registrations_verified:
         try:
-            new=fetch_registrations(c,now)
-            by_address={r['address']:r for r in registrations}
-            for r in new: by_address.setdefault(r['address'],r)
-            registrations=sorted(by_address.values(),key=lambda r:(r['registeredAt'],r['address']))
+            new=fetch_registrations(c,now,expired_count=sum(w['status']=='EXPIRED' for w in wallets))
+            registrations=merge_rows(registrations,new,wallets)
             merge(wallets,registrations)
         except Exception:
             if mode=='daily':
@@ -100,6 +99,7 @@ def run(root,now,mode='daily',recover=False,initial_override=False,registrations
             issues.append(vault.get('error') or 'NAV source stale')
         dump(data/'vault.json',vault)
         dump(data/'wallets.json',wallets)
+        save_expired_index(root,c['programId'],wallets,now)
         dump(data/'metrics.json',calculate(wallets,vault,state.get('decimals'),c['defaultDistributionPercentage']))
         # config validation is independent of daily points; keep observed controls public.
         previous_sync=load(data/'control-health.json',{})
@@ -168,7 +168,7 @@ def run(root,now,mode='daily',recover=False,initial_override=False,registrations
     for w in wallets:
         before=len(rpc.attempts); observation=None; error=None
         # All registrations submitted before actual execution can participate; no retroactive balance.
-        check=active and dt(w['registeredAt'])<=now
+        check=active and w['status']!='EXPIRED' and dt(w['registeredAt'])<=now
         if check and active_rpc:
             try:
                 observation=rpc.verified_balance(w['address'],decimals,
@@ -178,7 +178,7 @@ def run(root,now,mode='daily',recover=False,initial_override=False,registrations
         # Incomplete import must not announce initial activation or award initial points.
         if operational=='INITIALIZING' and issues and any('Registration import' in i for i in issues): check=False
         updated=transition(w,observation,now,award=check,checks_enabled=check,error=error,attempts=rpc.attempts[before:],
-            ban_exempt=exempt(c,w['address'],now))
+            ban_exempt=exempt(c,w['address'],now),pending_expiry_days=c.get('pendingRegistrationExpiryDays'))
         result.append(updated)
     if c['reports']['transactionEvidence']:
         for old,updated in zip(wallets,result):

@@ -1,5 +1,6 @@
 """Pure state transitions, independently testable; all raw quantities are strings."""
 from copy import deepcopy
+from datetime import timedelta
 from common import iso, dt, DAO_TREASURY_ADDRESS
 
 
@@ -10,7 +11,7 @@ def pending(address, registered):
             'lastVerifiedSlot':0,'effectiveRaw':None,'initialRaw':None,'admittedAt':None,'ban':None,'tokenAccounts':[]}
 
 
-def transition(wallet, observation, now, award=True, error=None, attempts=None, checks_enabled=True,ban_exempt=False):
+def transition(wallet, observation, now, award=True, error=None, attempts=None, checks_enabled=True,ban_exempt=False,pending_expiry_days=None):
     if ban_exempt and wallet['address']!=DAO_TREASURY_ADDRESS:
         raise ValueError('Only the official DAO treasury may use the balance decrease exception')
     w = deepcopy(wallet)
@@ -19,7 +20,7 @@ def transition(wallet, observation, now, award=True, error=None, attempts=None, 
              dailyPointsRaw='0',balanceChangeRaw=None,attempts=attempts or [], technicalNotes=error or '',
              checkedAt=iso(now), verification='NOT CHECKED',dailyResult='NOT CHECKED',
              balanceDecreaseExempt=bool(ban_exempt),pointsAdjustmentRaw='0',adjustmentReason='')
-    if not checks_enabled:
+    if not checks_enabled or w['status']=='EXPIRED':
         return w
     if observation is None:
         if w['lastVerifiedRaw'] is None:
@@ -40,7 +41,11 @@ def transition(wallet, observation, now, award=True, error=None, attempts=None, 
         if w['status']=='PENDING':
             if int(raw)>0:
                 w.update(status='ELIGIBLE', initialRaw=raw, admittedAt=iso(now),dailyResult='ADMITTED')
-            else: w['dailyResult']='PENDING'
+            else:
+                w['dailyResult']='PENDING'
+                if pending_expiry_days and now-dt(w['registeredAt'])>=timedelta(days=pending_expiry_days):
+                    w.update(status='EXPIRED',dailyResult='EXPIRED',expiredAt=iso(now),
+                        expiryReason=f'Pending for at least {pending_expiry_days} days; zero NUMMUS balance verified.')
         elif w['status']=='BANNED': w['dailyResult']='ALREADY BANNED'
         elif int(raw)<int(old) and ban_exempt:
             w['dailyResult']='DECREASED — TREASURY EXEMPT'

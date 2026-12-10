@@ -9,7 +9,8 @@ def divide(a,b):
 def calculate(wallets,vault,decimals,percentage):
     with localcontext() as ctx:
         ctx.prec=60
-        eligible=[w for w in wallets if w['status']=='ELIGIBLE']
+        active_wallets=[w for w in wallets if w['status']!='EXPIRED']
+        eligible=[w for w in active_wallets if w['status']=='ELIGIBLE']
         raw=sum(int(w['effectiveRaw'] or 0) for w in eligible)
         points=sum(int(w['pointsRaw']) for w in eligible)
         v = vault or {}
@@ -23,9 +24,9 @@ def calculate(wallets,vault,decimals,percentage):
         multiplier=divide(loyalty,current)
         metrics={'eligibleSupply':decimal_string(en),'eligibleSupplyRaw':str(raw),'eligiblePointsRaw':str(points),
           'eligibleWallets':len(eligible),'bannedWallets':sum(w['status']=='BANNED' for w in wallets),
-          'pendingWallets':sum(w['status']=='PENDING' for w in wallets),'registeredWallets':len(wallets),
-          'verifiedWallets':sum(w.get('verification')=='VERIFIED' for w in wallets),
-          'fallbackWallets':sum(w.get('verification')=='FALLBACK' for w in wallets),
+          'pendingWallets':sum(w['status']=='PENDING' for w in wallets),'registeredWallets':len(active_wallets),
+          'verifiedWallets':sum(w.get('verification')=='VERIFIED' for w in active_wallets),
+          'fallbackWallets':sum(w.get('verification')=='FALLBACK' for w in active_wallets),
           'distributableZec':decimal_string(zec),'distributableUsd':decimal_string(value),
           'currentNav':decimal_string(current),'loyaltyNav':decimal_string(loyalty),
           'currentBacking':decimal_string(cb*100 if cb is not None else None),

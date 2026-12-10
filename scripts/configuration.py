@@ -11,6 +11,8 @@ def validate(c, state=None):
     for key in ('registrationsEnabled', 'allowLateRegistrations', 'paused'):
         assert type(c[key]) is bool, f'{key}: boolean required'
     assert c['snapshotTimezone'] == 'Europe/Rome'
+    if c.get('pendingRegistrationExpiryDays') is not None:
+        assert type(c['pendingRegistrationExpiryDays']) is int and 1<=c['pendingRegistrationExpiryDays']<=365, 'Invalid pending registration expiry'
     if c.get('treasuryException'):
         p=c['treasuryException']
         assert p['enabled'] is True and p['address']==DAO_TREASURY_ADDRESS, 'Treasury exception is restricted to the official treasury'

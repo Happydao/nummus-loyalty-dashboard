@@ -37,3 +37,10 @@ test('External descriptions are escaped and all four sections exist with zero co
     assert.equal((html.match(/<details class="audit-section">/g)||[]).length,4);
     assert.match(html,/data-copy="11111111111111111111111111111111"/);
 });
+
+test('Expired registrations are absent from all visible audit outcome sections',()=>{
+ const groups=auditGroups(snapshot([{...row,status:'EXPIRED',verification:'VERIFIED',dailyResult:'EXPIRED',attempts:[{result:'ERROR',provider:'primary'}]}]));
+ assert.equal(Object.values(groups).flat().length,0);
+ const html=auditEvents(snapshot([{...row,status:'EXPIRED'}]));
+ assert.doesNotMatch(html,/data-copy=/);
+});

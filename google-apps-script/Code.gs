@@ -7,6 +7,7 @@ function configuration_() {
   if (response.getResponseCode() !== 200) throw new Error('Registration configuration unavailable. Please retry later.');
   const c = JSON.parse(response.getContentText());
   if (c.schemaVersion !== 1 || c.betaMode !== true || !/^[a-z0-9][a-z0-9-]{0,40}$/.test(c.programId) || typeof c.registrationsEnabled !== 'boolean' || typeof c.allowLateRegistrations !== 'boolean' || typeof c.paused !== 'boolean' || !Number.isInteger(c.registrationLimit) || c.registrationLimit < 1 || c.registrationLimit > 10000) throw new Error('Invalid configuration.');
+  if (c.pendingRegistrationExpiryDays !== undefined && (!Number.isInteger(c.pendingRegistrationExpiryDays) || c.pendingRegistrationExpiryDays < 1 || c.pendingRegistrationExpiryDays > 365)) throw new Error('Invalid pending expiry configuration.');
   for (const k of ['registrationStart','registrationEnd','programStart','programEnd']) {
     if (c[k] !== null && (typeof c[k] !== 'string' || !/(Z|[+-]\d\d:\d\d)$/.test(c[k]) || !Number.isFinite(Date.parse(c[k])))) throw new Error('Invalid dates.');
   }
@@ -48,6 +49,21 @@ function sheet_() {
   if (sheet.getRange(1,1,1,4).getValues()[0].join('|')!==HEADERS.join('|')) throw new Error('Unexpected spreadsheet structure.');
   return sheet;
 }
+function expiredRegistrations_(c) {
+  if (!c.pendingRegistrationExpiryDays) return [];
+  const url=CONFIG_URL.replace(/config\.json$/, 'data/expired-registrations.json');
+  const response=UrlFetchApp.fetch(url+'?t='+Date.now(), {muteHttpExceptions:true});
+  if (response.getResponseCode()===404) return []; // No expiry index before the first updated cycle.
+  if (response.getResponseCode()!==200) throw new Error('Registration status unavailable.');
+  const result=JSON.parse(response.getContentText());
+  if (!Array.isArray(result.registrations) || typeof result.programId!=='string') throw new Error('Invalid registration status.');
+  if (result.programId!==c.programId) return [];
+  return result.registrations;
+}
+function matchesExpired_(entry,address,registeredAt) {
+  return entry.address===address && entry.registeredAt===String(registeredAt) &&
+    Number.isFinite(Date.parse(entry.expiredAt)) && Date.parse(entry.expiredAt)>=Date.parse(String(registeredAt)) && Date.parse(entry.expiredAt)<=Date.now();
+}
 function registerWallet(payload) {
   if (!payload || payload.consent !== true || payload.website || !validAddress_(payload.address) || typeof payload.programId !== 'string') return {ok:false,message:'Invalid registration. Check your Solana address and consent.'};
   const lock=LockService.getScriptLock();
@@ -63,12 +79,24 @@ function registerWallet(payload) {
     const rows=sheet.getLastRow()>1 ? sheet.getRange(2,1,sheet.getLastRow()-1,4).getValues() : [];
     const current=rows.filter(r=>r[0]===c.programId);
     const existing=current.find(r=>r[1]===payload.address);
-    if(existing) return {ok:true,duplicate:true,message:'This wallet is already registered for this cycle. Registration does not prove ownership.',registeredAt:String(existing[2])};
-    if(current.length>=c.registrationLimit) return {ok:false,message:'Registration capacity reached.'};
+    if(existing) {
+      const expired=expiredRegistrations_(c).find(r=>matchesExpired_(r,payload.address,existing[2]));
+      if (!expired) return {ok:true,duplicate:true,message:'This wallet is already registered for this cycle. Registration does not prove ownership.',registeredAt:String(existing[2])};
+      const registeredAt=new Date(now).toISOString();
+      const rowIndex=rows.findIndex(r=>r[0]===c.programId && r[1]===payload.address)+2;
+      sheet.getRange(rowIndex,1,1,4).setValues([[c.programId,payload.address,registeredAt,'public-history-v1']]);
+      SpreadsheetApp.flush();
+      return {ok:true,renewed:true,message:'Registration renewed — pending verification. Use a wallet holding NUMMUS. Daily processing times vary; no points are awarded before admission.',registeredAt:registeredAt};
+    }
+    if(current.length>=c.registrationLimit) {
+      const expired=expiredRegistrations_(c);
+      const activeCount=current.filter(r=>!expired.some(x=>matchesExpired_(x,r[1],r[2]))).length;
+      if(activeCount>=c.registrationLimit) return {ok:false,message:'Registration capacity reached.'};
+    }
     const registeredAt=new Date(now).toISOString();
     sheet.appendRow([c.programId,payload.address,registeredAt,'public-history-v1']);
     SpreadsheetApp.flush();
-    return {ok:true,message:'Registration saved. PENDING admission: balances are checked daily after program launch. Ownership is unverified.',registeredAt:registeredAt};
+    return {ok:true,message:'Wallet registered — pending verification. Registrations and NUMMUS points are processed daily at variable times. Updates are not immediate. Points begin with your first successful balance check after launch. Pending registrations expire after 5 days only when a daily check verifies zero NUMMUS.',registeredAt:registeredAt};
   } catch(e) {return {ok:false,message:'Registration unavailable. No success is confirmed. Please retry later.'};}
   finally {lock.releaseLock();}
 }
