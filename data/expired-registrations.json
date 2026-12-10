@@ -1,0 +1,30 @@
+{
+  "programId": "beta-003",
+  "updatedAt": "2026-12-10T23:47:51.794840Z",
+  "registrations": [
+    {
+      "address": "FUcQSSjF4ZA5gw1hTFAsjjkjeb9qisBLWveNe6J7pbtk",
+      "registeredAt": "2026-12-03T13:17:02.544Z",
+      "expiredAt": "2026-12-10T23:47:51.794840Z",
+      "expiryReason": "Pending for at least 5 days; zero NUMMUS balance verified."
+    },
+    {
+      "address": "3DrU3uqcdBo2uST1AppTaZccMuP3eBGTKx4Auc6hhVU7",
+      "registeredAt": "2026-12-03T18:13:18.766Z",
+      "expiredAt": "2026-12-10T23:47:51.794840Z",
+      "expiryReason": "Pending for at least 5 days; zero NUMMUS balance verified."
+    },
+    {
+      "address": "GXerAK7bX5WaeBW7PWqJ7LAqz5ynaZE1YYNgWNXbgkUv",
+      "registeredAt": "2026-12-04T12:09:24.634Z",
+      "expiredAt": "2026-12-10T23:47:51.794840Z",
+      "expiryReason": "Pending for at least 5 days; zero NUMMUS balance verified."
+    },
+    {
+      "address": "2xHTwRRhpwrf5pbxCM4ztMfLCtMicnNkyhgSNYyKZbeq",
+      "registeredAt": "2026-12-05T18:22:28.705Z",
+      "expiredAt": "2026-12-10T23:47:51.794840Z",
+      "expiryReason": "Pending for at least 5 days; zero NUMMUS balance verified."
+    }
+  ]
+}

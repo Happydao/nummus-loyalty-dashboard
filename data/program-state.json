@@ -2,8 +2,8 @@
   "programId": "beta-003",
   "effectiveStart": "2026-12-06T11:44:40.612024Z",
   "decimals": 6,
-  "lastSnapshotDate": "2026-12-10",
-  "lastSnapshotAt": "2026-12-10T19:51:42.796337Z",
+  "lastSnapshotDate": "2026-12-11",
+  "lastSnapshotAt": "2026-12-10T23:47:51.794840Z",
   "config": {
     "schemaVersion": 1,
     "programName": "NUMMUS Loyalty Program",
@@ -52,7 +52,15 @@
       "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json",
       "maxAgeHours": 36
     },
-    "dailySnapshotWindow": "calendar-day"
+    "dailySnapshotWindow": "calendar-day",
+    "treasuryException": {
+      "enabled": true,
+      "address": "EKjb5grMX19c3cAZa5LQjqksDpqqVLTGZrswh79WkPdD",
+      "policyId": "dao-treasury-exception-v1",
+      "effectiveFromLocalDate": "2026-12-11",
+      "restoreHistoricalPoints": true
+    },
+    "pendingRegistrationExpiryDays": 5
   },
   "phase": "PROGRAM ACTIVE",
   "scheduledStart": "2026-12-06T08:00:00Z"
