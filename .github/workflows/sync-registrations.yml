@@ -1,46 +1,13 @@
-name: Sync registrations
+# Manual compatibility entry point. All callers execute the same ordered cycle.
+name: Sync registrations - run full Loyalty cycle
 on:
-  schedule:
-    # Backup launches; VaultDAO provides the hourly dispatches. Times are UTC.
-    - cron: '17 8,20 * * *'
   workflow_dispatch:
 permissions:
   actions: read
   contents: write
   pages: write
   id-token: write
-concurrency:
-  group: nummus-writer
-  cancel-in-progress: false
 jobs:
-  sync:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          ref: main
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: pip install -r requirements.txt
-      - run: python scripts/update.py --mode sync
-        env:
-          REGISTRATION_SYNC_SECRET: ${{ secrets.REGISTRATION_SYNC_SECRET }}
-      - run: |
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git add data
-          if ! git diff --cached --quiet; then
-            git commit -m 'Synchronize public registrations'
-            git push
-          fi
-      - run: python scripts/build_site.py
-      - name: Publish site after artifact verification
-        uses: ./.github/actions/publish-pages
-        id: deployment
-        with:
-          token: ${{ github.token }}
+  cycle:
+    uses: ./.github/workflows/daily-update.yml
+    secrets: inherit

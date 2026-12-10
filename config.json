@@ -45,5 +45,6 @@
   "vault": {
     "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json",
     "maxAgeHours": 36
-  }
+  },
+  "dailySnapshotWindow": "calendar-day"
 }

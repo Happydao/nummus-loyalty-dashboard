@@ -72,7 +72,7 @@ Helius advertises 1M monthly credits and 10 RPC requests/sec for Free. The local
 
 Registration sync is hourly. Ordinary admission traffic at this scale is modest relative to Apps Script quotas, but abuse can exhaust them. Public GitHub Actions standard runners and Pages can support this design without a server; free service limits and terms still apply. GitHub cron is best effort and may be late or dropped. Public repository schedules can be disabled after 60 days without activity. Automatic commits normally keep this project active.
 
-The independent watchdog compares repository and published Pages state after a two-hour grace period. It cannot run during a total GitHub Actions outage. GitHub email notifications also depend on GitHub.
+The watchdog compares daily reports, recorded registration import health (26-hour freshness allowance), and published Pages state. Calendar-day reports receive the full local day plus a two-hour grace period. It reserves deduplicated Telegram alerts in the shared notification ledger before sending; all ledger writers use the same workflow concurrency group. It cannot run during a total GitHub Actions outage. GitHub email notifications also depend on GitHub.
 
 ## Source references
 
@@ -83,3 +83,6 @@ The independent watchdog compares repository and published Pages state after a t
 - [Apps Script quotas](https://developers.google.com/apps-script/guides/services/quotas)
 - [GitHub schedule limitations](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)
 - [GitHub Pages custom deployment](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)
+
+
+The ordered update entry point is `scripts/cycle.py`, under one workflow concurrency lock. A successful registration import is consumed by the daily engine without another Sheets request. Import failure defers the daily snapshot entirely; RPC failures retain their per-wallet fallback behavior. After commit and deployment, the watchdog receives step outcomes and reports current-cycle failures immediately, even when the daily report deadline has not expired. Legacy sync dispatches invoke the same reusable workflow. Only the main cycle retains scheduled execution.

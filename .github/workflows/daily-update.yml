@@ -1,14 +1,19 @@
-name: Daily snapshot
+name: Loyalty cycle - Sync, Daily, Watchdog
 on:
   schedule:
-    # Backup launches; preflight enforces daily start and recovery. Times are UTC.
+    # Two backup launches. VaultDAO also dispatches this single workflow hourly.
     - cron: '37 8,20 * * *'
   workflow_dispatch:
     inputs:
       recover_missing_days:
-        description: Recover missed days using prior verified balances, then update today
+        description: Compatibility option; the cycle always recovers missing days safely
         type: boolean
-        default: false
+        default: true
+  workflow_call:
+    inputs:
+      recover_missing_days:
+        type: boolean
+        default: true
 permissions:
   actions: read
   contents: write
@@ -20,7 +25,7 @@ concurrency:
 jobs:
   update:
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 60
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
@@ -32,51 +37,54 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: Check whether today's report is still missing
-        id: gate
-        run: python scripts/daily_gate.py >> "$GITHUB_OUTPUT"
-      - run: pip install -r requirements.txt
-        if: steps.gate.outputs.run == 'true'
       - name: Configure bot identity
         run: |
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-      - name: Update balances and generate immutable reports
-        if: steps.gate.outputs.run == 'true'
-        id: update
+      - run: pip install -r requirements.txt
+      - name: Sync registrations, then calculate the missing daily report
+        id: cycle
+        continue-on-error: true
         env:
           HELIUS_API_KEY: ${{ secrets.HELIUS_API_KEY }}
           HELIUS_API_KEY_BACKUP: ${{ secrets.HELIUS_API_KEY_BACKUP }}
           SOLANA_RPC_URL_BACKUP: ${{ secrets.SOLANA_RPC_URL_BACKUP }}
           REGISTRATION_SYNC_SECRET: ${{ secrets.REGISTRATION_SYNC_SECRET }}
-          RECOVER: ${{ github.event_name == 'schedule' || inputs.recover_missing_days }}
-        run: |
-          if [ "$RECOVER" = 'true' ]; then
-            python scripts/update.py --recover
-          else
-            python scripts/update.py
-          fi
-      - name: Commit complete reports or failure health
+        run: python scripts/cycle.py
+      - name: Save updated data and audit reports
         id: commit
-        if: ${{ always() && steps.gate.outputs.run == 'true' }}
+        if: always()
+        continue-on-error: true
         run: |
           git add data
           if ! git diff --cached --quiet; then
-            git commit -m 'Publish loyalty snapshot and audit status'
+            git commit -m 'Publish synchronized registrations and daily audit state'
             git push
           fi
       - name: Wallet error notifications
-        if: ${{ success() && steps.gate.outputs.run == 'true' }}
+        id: notifications
+        if: steps.cycle.outcome == 'success' && steps.commit.outcome == 'success'
+        continue-on-error: true
         env:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: python scripts/notifications.py
-      - name: Package published data
-        if: ${{ always() && steps.commit.outcome == 'success' }}
+      - name: Package current public data
+        id: package
+        if: always() && steps.commit.outcome == 'success'
+        continue-on-error: true
         run: python scripts/build_site.py
       - name: Publish site after artifact verification
-        if: ${{ always() && steps.commit.outcome == 'success' }}
-        uses: ./.github/actions/publish-pages
         id: deployment
+        if: always() && steps.package.outcome == 'success'
+        continue-on-error: true
+        uses: ./.github/actions/publish-pages
         with:
           token: ${{ github.token }}
+      - name: Watchdog - inspect this cycle and public data
+        if: always()
+        env:
+          WATCHDOG_STEPS: ${{ toJSON(steps) }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: python scripts/health_check.py

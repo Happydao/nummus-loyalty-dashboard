@@ -10,7 +10,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from zoneinfo import ZoneInfo
 from common import ROOT, load, dump, dt, iso
-from configuration import validate, phase, paused_at, scheduled
+from configuration import validate, phase, paused_at, scheduled, snapshot_due
 from import_registrations import fetch_registrations, merge
 from engine import transition
 from rpc_client import RPC
@@ -51,12 +51,12 @@ def rebuild_index(root):
     dump(root/'data/history-index.json',entries)
 
 
-def run(root,now,mode='daily',recover=False,initial_override=False):
+def run(root,now,mode='daily',recover=False,initial_override=False,registrations_verified=False):
     data=root/'data'; data.mkdir(exist_ok=True)
     state=load(data/'program-state.json',{})
     c=validate(load(root/'config.json'),state)
     local_day=now.astimezone(ZoneInfo(c['snapshotTimezone'])).date()
-    due=scheduled(c,local_day)
+    due=snapshot_due(c,local_day)
     if initial_override:
         if mode!='daily' or not c.get('manualStart') or state.get('effectiveStart'):
             raise ValueError('Immediate run is restricted to the explicitly requested first snapshot')
@@ -81,14 +81,17 @@ def run(root,now,mode='daily',recover=False,initial_override=False):
     if not journal or journal[-1]['config'] != c:
         journal.append({'observedAt':iso(now),'config':copy.deepcopy(c)})
         dump(data/'config-journal.json',journal)
-    try:
-        new=fetch_registrations(c,now)
-        by_address={r['address']:r for r in registrations}
-        for r in new: by_address.setdefault(r['address'],r)
-        registrations=sorted(by_address.values(),key=lambda r:(r['registeredAt'],r['address']))
-        merge(wallets,registrations)
-    except Exception:
-        issues.append('Registration import failed. Existing wallets retained; initialization deferred.')
+    if not registrations_verified:
+        try:
+            new=fetch_registrations(c,now)
+            by_address={r['address']:r for r in registrations}
+            for r in new: by_address.setdefault(r['address'],r)
+            registrations=sorted(by_address.values(),key=lambda r:(r['registeredAt'],r['address']))
+            merge(wallets,registrations)
+        except Exception:
+            if mode=='daily':
+                raise ValueError('Registration import failed; daily snapshot deferred without changing points or bans.') from None
+            issues.append('Registration import failed. Existing wallets retained; daily snapshot deferred.')
     dump(data/'registrations.json',registrations)
     if mode=='sync':
         vault=fetch_vault(c['vault'],load(data/'vault.json',{}),now)
@@ -98,7 +101,14 @@ def run(root,now,mode='daily',recover=False,initial_override=False):
         dump(data/'wallets.json',wallets)
         dump(data/'metrics.json',calculate(wallets,vault,state.get('decimals'),c['defaultDistributionPercentage']))
         # config validation is independent of daily points; keep observed controls public.
-        dump(data/'control-health.json',{'updatedAt':iso(now),'issues':issues,'status':'DEGRADED' if issues else 'SUCCESS'})
+        previous_sync=load(data/'control-health.json',{})
+        import_failed=any('Registration import' in issue for issue in issues)
+        last_success=previous_sync.get('lastSuccessfulRegistrationSyncAt')
+        if not last_success and previous_sync.get('status')=='SUCCESS': last_success=previous_sync.get('updatedAt')
+        dump(data/'control-health.json',{'updatedAt':iso(now),'programId':c['programId'],
+            'issues':issues,'status':'DEGRADED' if issues else 'SUCCESS',
+            'registrationSyncStatus':'FAILED' if import_failed else 'SUCCESS',
+            'lastSuccessfulRegistrationSyncAt':last_success if import_failed else iso(now)})
         return 'Registrations synchronized' if not issues else 'Registration sync degraded'
     destination=data/'history'/c['programId']/str(local_day)
     if destination.exists(): return 'Already published; no points or bans changed'

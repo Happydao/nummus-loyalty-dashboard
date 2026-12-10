@@ -11,6 +11,7 @@ def validate(c, state=None):
     for key in ('registrationsEnabled', 'allowLateRegistrations', 'paused'):
         assert type(c[key]) is bool, f'{key}: boolean required'
     assert c['snapshotTimezone'] == 'Europe/Rome'
+    assert c.get('dailySnapshotWindow','scheduled') in ('scheduled','calendar-day'), 'Invalid daily snapshot window'
     assert re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', c['dailySnapshotTimeLocal'])
     for key in ('registrationStart', 'registrationEnd', 'programStart', 'programEnd'):
         if c.get(key):
@@ -72,6 +73,17 @@ def paused_at(c, when):
 def scheduled(c, day):
     h,m = map(int,c['dailySnapshotTimeLocal'].split(':'))
     return datetime.combine(day, datetime.min.time(), ZoneInfo(c['snapshotTimezone'])).replace(hour=h,minute=m).astimezone(timezone.utc)
+
+
+def snapshot_due(c, day):
+    """Earliest daily observation; preserve the real launch instant on launch day."""
+    if c.get('dailySnapshotWindow','scheduled') != 'calendar-day':
+        return scheduled(c, day)
+    opening=datetime.combine(day, datetime.min.time(), ZoneInfo(c['snapshotTimezone'])).astimezone(timezone.utc)
+    start=dt(c['programStart']) if c.get('programStart') else None
+    if start and start.astimezone(ZoneInfo(c['snapshotTimezone'])).date()==day:
+        return max(opening,start)
+    return opening
 
 
 def registration_open(c, now):

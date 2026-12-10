@@ -124,7 +124,7 @@ Il bot condiviso usa qui soltanto `sendMessage`: non modifica webhook o ricezion
 
 Per evitare duplicati, un messaggio incerto non viene reinviato automaticamente. Controlla Telegram e i log prima di intervenire sulla singola voce del ledger con un commit documentato. Non cancellare l'intero ledger per riprovare.
 
-Non sono previste notifiche Telegram per ban ordinari o riepiloghi. Errori infrastrutturali senza wallet irrisolti sono visibili in Actions/health. Per email: nel tuo account GitHub apri **Settings → Notifications**, abilita notifiche email per Actions e, se disponibile, solo workflow falliti; verifica inoltre le impostazioni Watch della repository.
+Non sono previste notifiche Telegram per ban ordinari o riepiloghi. Il watchdog invia anche avvisi Telegram per report mancanti, sincronizzazioni fallite o obsolete e pubblicazione non allineata. Per email: nel tuo account GitHub apri **Settings → Notifications**, abilita notifiche email per Actions e, se disponibile, solo workflow falliti; verifica inoltre le impostazioni Watch della repository.
 
 ## 8. Errori e audit
 
@@ -136,7 +136,7 @@ Le prove fondamentali di ban sono saldi e slot. Le transazioni possono essere in
 
 In caso di errore persistente Helius, controlla uso crediti e stato del servizio, poi valuta un provider indipendente. Non cambiare saldi o punti manualmente. Il budget globale può interrompere i tentativi prima di cinque per ogni wallet durante un'interruzione totale: i report mantengono tutti i partecipanti e dichiarano il numero effettivo.
 
-Il watchdog indipendente controlla repository e sito dopo una tolleranza di due ore. Un'interruzione completa di Actions blocca anche il watchdog.
+Il watchdog controlla report, sincronizzazione registrazioni e sito pubblico. Con la finestra calendar-day concede la giornata completa più due ore di tolleranza. Un'interruzione completa di Actions blocca anche il watchdog.
 
 ## 9. Pausa e ripresa
 
@@ -178,7 +178,7 @@ Il comando rifiuta cicli già avviati, sospesi, conclusi o con un report già pu
 
 ## Avvii automatici e recupero
 
-Gli avvii di riserva Loyalty sono due al giorno per workflow: sync alle 08:17 e 20:17 UTC; snapshot alle 08:37 e 20:37 UTC. Nummus.VaultDAO fornisce i richiami orari dopo la configurazione di `LOYALTY_DISPATCH_TOKEN` e la pubblicazione del workflow; lo script ammette il controllo dalla soglia configurata e pubblica una sola attribuzione per data. Gli orari sono richieste a GitHub e non garantiscono l'avvio puntuale.
+Il ciclo Loyalty ha due avvii di riserva alle 08:37 e 20:37 UTC: ogni avvio comprende Sync, Daily e Watchdog in sequenza. Nummus.VaultDAO fornisce i richiami orari dopo la configurazione di `LOYALTY_DISPATCH_TOKEN` e la pubblicazione del workflow; lo script pubblica una sola attribuzione per giornata italiana. Gli orari sono richieste a GitHub e non garantiscono l'avvio puntuale.
 
 Le esecuzioni giornaliere programmate attivano automaticamente `--recover`: le giornate mancanti dopo uno snapshot precedente vengono ricostruite con gli ultimi saldi verificati disponibili, come FALLBACK, senza verifiche on-chain inventate o doppie attribuzioni. Il recupero non può ammettere retroattivamente un wallet mai verificato. L'esecuzione manuale conserva l'opzione di recupero esplicita.
 
@@ -188,7 +188,7 @@ La modifica dei cron permette di osservare nuovamente la pianificazione; non dim
 
 ## Tentativi dalla mattina
 
-Il ciclo in preparazione usa `dailySnapshotTimeLocal: "09:00"`. La partenza del 6 dicembre è allineata alle 09:00 italiane (08:00 UTC); la fine rimane invariata. La pianificazione propria richiede due avvii di riserva al giorno, alle 08:37 e 20:37 UTC; i richiami orari aggiuntivi arrivano da Nummus.VaultDAO. Prima delle 09:00 italiane può recuperare giornate precedenti mancanti, ma non attribuisce i punti della giornata corrente. Dopo un report già pubblicato per oggi esce prima delle dipendenze, delle API e del deployment. GitHub può ancora avviare il breve controllo preliminare: non vengono disattivate le pianificazioni del giorno successivo.
+Il ciclo in preparazione usa `dailySnapshotTimeLocal: "09:00"`. La partenza del 6 dicembre è allineata alle 09:00 italiane (08:00 UTC); la fine rimane invariata. La pianificazione propria richiede due avvii di riserva al giorno, alle 08:37 e 20:37 UTC; i richiami orari aggiuntivi arrivano da Nummus.VaultDAO. Con `dailySnapshotWindow: "calendar-day"`, il primo avvio della giornata italiana può attribuire i punti già da mezzanotte; la data ufficiale di avvio rimane protetta. Dopo un report già pubblicato per oggi esce prima delle dipendenze, delle API e del deployment. GitHub può ancora avviare il breve controllo preliminare: non vengono disattivate le pianificazioni del giorno successivo.
 
 Un report DEGRADED con fallback è una pubblicazione valida e definitiva della giornata. I tentativi non riscrivono i punti per ottenere verifiche successive. Se manca un report, il successivo avvio prova ancora; i giorni saltati vengono recuperati automaticamente nelle esecuzioni programmate. Questo aumenta le opportunità di avvio, ma non garantisce che GitHub esegua il cron.
 
@@ -196,3 +196,34 @@ Un report DEGRADED con fallback è una pubblicazione valida e definitiva della g
 ### Errore Pages: pacchetto github-pages non trovato
 
 Tutti i workflow di pubblicazione usano `.github/actions/publish-pages`: caricano il sito, verificano l'ID del pacchetto nella stessa esecuzione e attendono fino a sei tentativi distanziati di dieci secondi prima del deploy. Il token automatico richiede `actions: read` per questa verifica. Se il caricamento fallisce o il pacchetto rimane indisponibile, il workflow si ferma con un errore esplicito. Controlla il passaggio Upload Pages artifact e ripeti il workflow completo tramite Run workflow. Questo errore di pubblicazione non implica la perdita di report già salvati nella repository. Il workflow Publish dashboard ripubblica i dati esistenti senza assegnare punti.
+
+
+### Snapshot senza orario minimo (giornata italiana)
+
+`dailySnapshotWindow: "calendar-day"` abilita la finestra 00:00–23:59 Europe/Rome. Il primo avvio riuscito crea il report e assegna una sola giornata di punti; gli avvii successivi non cambiano report, punti o ban. Anche un report DEGRADED è definitivo. Prima della data e ora ufficiale di avvio non si assegnano punti. Non si proporzionano i punti alle ore trascorse tra due controlli. `dailySnapshotTimeLocal` rimane per le date di lancio e le impostazioni storiche: non è più una soglia giornaliera in questa modalità. Gli orari UTC e l'istante effettivo di verifica rimangono nel report. I report già pubblicati non vengono modificati. Il watchdog concede tutta la giornata e due ore di tolleranza nel giorno successivo prima di segnalare l'assenza del report.
+
+
+### Watchdog con controllo Sync e Telegram
+
+Il watchdog viene eseguito come ultimo passaggio del ciclo Loyalty. Il workflow separato `Independent publication watchdog` rimane disponibile solo manualmente. In modalità calendar-day controlla il report del giorno italiano precedente; prima delle due ore di tolleranza controlla quello ancora precedente. Gli avvii restano soggetti alla pianificazione GitHub.
+
+Controlla inoltre l'ultimo esito dell'importazione delle registrazioni, l'appartenenza al ciclo attuale, la presenza di una sincronizzazione riuscita nelle ultime 26 ore e la corrispondenza delle date pubblicate su Pages con quelle nella repository. La tolleranza di 26 ore consente una frequenza minima giornaliera con due ore di margine, anche quando i richiami orari saltano. Verifica gli esiti registrati dell'importazione: non può dimostrare la completezza del foglio Google se l'endpoint avesse restituito dati erroneamente incompleti con esito positivo. Un errore NAV è distinto da un errore d'importazione wallet.
+
+Usa gli stessi `TELEGRAM_BOT_TOKEN` e `TELEGRAM_CHAT_ID` già presenti nei Repository Secrets e rispetta `notifications.telegramEnabled`. Invia un avviso con programma, data UTC, problemi rilevati e link al workflow. Non invia riepiloghi di successo. Registra la prenotazione prima dell'invio in `data/notification-ledger.json`, così una riesecuzione non ripete lo stesso avviso. Quando il controllo torna sano, chiude l'incidente: un problema successivo può generare un nuovo messaggio. Invii incerti rimangono `DELIVERY_UNCERTAIN` senza reinvio automatico; controlla i log e Telegram prima di intervenire sul ledger.
+
+Il watchdog condivide `nummus-writer` con gli aggiornamenti per serializzare i commit del ledger e richiede `contents: write` esclusivamente per quei dati di notifica. Non modifica saldi, punti o ban. Un errore mantiene il workflow rosso anche se Telegram viene inviato correttamente. Se GitHub Actions non parte affatto, il watchdog non può né controllare né notificare.
+
+
+### Ciclo unico: Sync → Daily → pubblicazione → Watchdog
+
+`Loyalty cycle - Sync, Daily, Watchdog` (`daily-update.yml`) è il workflow operativo principale. VaultDAO richiama soltanto questo file a ogni proprio avvio. Rimangono due avvii programmati di riserva alle 08:37 e 20:37 UTC. Non servono nuove credenziali: VaultDAO usa il precedente `LOYALTY_DISPATCH_TOKEN`.
+
+1. Importa una volta le registrazioni e aggiorna i dati NAV.
+2. Se l'importazione è fallita, rinvia il conteggio: conserva saldi, punti, ban e storico. Il richiamo successivo riprova. Un errore solo dei dati NAV non impedisce il conteggio.
+3. Se l'importazione è riuscita e manca il report della giornata, esegue il controllo dei saldi e il conteggio, usando le registrazioni appena importate senza una seconda richiesta al foglio. I normali errori RPC dei wallet seguono il fallback concordato. Un report già esistente rimane immutabile.
+4. Salva e pubblica i dati.
+5. Esegue il watchdog anche dopo un errore, senza attendere intervalli fissi. Gli errori del ciclo corrente (calcolo, commit, pacchetto, pubblicazione o notifiche wallet) sono segnalati subito su Telegram; il controllo dei report giornalieri mancanti rispetta invece la finestra calendar-day più due ore. Il watchdog mantiene il workflow rosso se ci sono problemi.
+
+`Sync registrations - run full Loyalty cycle` è ora un ingresso manuale di compatibilità che richiama lo stesso ciclo; non ha una propria pianificazione. `Independent publication watchdog` è un controllo manuale aggiuntivo; non ha una propria pianificazione. Il ciclo serializza tutte le scritture tramite `nummus-writer`. Non avviare i tre workflow separatamente per il funzionamento ordinario.
+
+Nella dashboard si dichiara che registrazioni e punti sono elaborati quotidianamente a orari variabili, senza garantire un orario preciso o aggiornamenti immediati. I ritardi di GitHub possono comunque far saltare un'intera giornata; quando il ciclo riesce a ripartire, recupera le giornate mancanti secondo le regole del fallback.

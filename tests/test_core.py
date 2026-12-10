@@ -250,7 +250,9 @@ class IntegrationTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root=self.setup_root(tmp)
             with patch('update.RPC',return_value=self.fake_rpc()),patch('update.fetch_vault',return_value=VAULT),patch('update.fetch_registrations',side_effect=ValueError()):
-                run(root,NOW);self.assertFalse(load(root/'data/program-state.json').get('effectiveStart'));self.assertEqual(load(root/'data/wallets.json')[0]['pointsRaw'],'0')
+                with self.assertRaises(ValueError):run(root,NOW)
+                self.assertFalse(load(root/'data/program-state.json',{}).get('effectiveStart'))
+                self.assertFalse((root/'data/history').exists())
     def test_sync_never_awards(self):
         with tempfile.TemporaryDirectory() as tmp:
             root=self.setup_root(tmp)
@@ -357,6 +359,50 @@ class AdditionalSafetyTests(unittest.TestCase):
                 self.assertEqual(load(root/'data/notification-ledger.json')['telegram-test-once']['status'],'DELIVERY_UNCERTAIN')
 
 class DailyGateTests(unittest.TestCase):
+    def test_calendar_window_first_morning_run_and_midnight_idempotency(self):
+        from daily_gate import should_run
+        from configuration import snapshot_due
+        helper=IntegrationTests()
+        with tempfile.TemporaryDirectory() as tmp:
+            root=helper.setup_root(tmp)
+            with patch('update.RPC',return_value=helper.fake_rpc()) as rpc,patch('update.fetch_vault',return_value=VAULT),patch('update.fetch_registrations',return_value=[]):
+                run(root,NOW)
+                original=(root/'data/history/beta-001/2026-12-10/snapshot.json').read_bytes()
+                c=load(root/'config.json');c['dailySnapshotWindow']='calendar-day';c['registrationStart']='2026-12-01T00:00:00Z';dump(root/'config.json',c)
+                morning=dt('2026-12-11T06:34:00Z')
+                self.assertTrue(should_run(root,morning))
+                run(root,morning,recover=True)
+                self.assertEqual(load(root/'data/wallets.json')[0]['pointsRaw'],'20000')
+                self.assertEqual(original,(root/'data/history/beta-001/2026-12-10/snapshot.json').read_bytes())
+                rpc.reset_mock()
+                self.assertFalse(should_run(root,dt('2026-12-11T22:59:59Z')))
+                run(root,dt('2026-12-11T22:59:59Z'),recover=True)
+                rpc.assert_not_called()
+                midnight=dt('2026-12-11T23:00:00Z')
+                self.assertTrue(should_run(root,midnight))
+                run(root,midnight,recover=True)
+                self.assertEqual(load(root/'data/program-state.json')['lastSnapshotDate'],'2026-12-12')
+                self.assertEqual(load(root/'data/wallets.json')[0]['pointsRaw'],'30000')
+                self.assertFalse(should_run(root,midnight))
+            c=load(root/'config.json')
+            self.assertEqual(snapshot_due(c,datetime(2027,7,10).date()),dt('2027-07-09T22:00:00Z'))
+
+    def test_calendar_watchdog_allows_full_day_and_grace(self):
+        from health_check import expected_due
+        c=config();c['dailySnapshotWindow']='calendar-day';c['programStart']='2026-12-01T20:00:00Z'
+        self.assertEqual(expected_due(c,dt('2026-12-11T00:59:59Z')),dt('2026-12-08T23:00:00Z'))
+        self.assertEqual(expected_due(c,dt('2026-12-11T01:00:00Z')),dt('2026-12-09T23:00:00Z'))
+        self.assertEqual(expected_due(c,dt('2026-12-11T18:00:00Z')),dt('2026-12-09T23:00:00Z'))
+
+    def test_calendar_window_preserves_launch_time(self):
+        from daily_gate import should_run
+        with tempfile.TemporaryDirectory() as tmp:
+            root=Path(tmp);(root/'data').mkdir()
+            c=config();c.update(registrationStart='2026-12-01T00:00:00Z',dailySnapshotWindow='calendar-day',dailySnapshotTimeLocal='09:00',programStart='2026-12-06T08:00:00Z')
+            dump(root/'config.json',c)
+            self.assertFalse(should_run(root,dt('2026-12-06T07:59:00Z')))
+            self.assertTrue(should_run(root,dt('2026-12-06T08:00:00Z')))
+
     def test_overnight_recovery_does_not_award_today(self):
         from daily_gate import should_run
         helper=IntegrationTests()

@@ -50,7 +50,7 @@ The original NAV project is read only. Its `data/history.json` provides ZEC amou
 - `data/config-journal.json`: configuration observations for missed-day recovery.
 - `data/notification-ledger.json`: at-most-once notification reservations and outcomes.
 - `data/revisions-index.json`: explicit append-only audit annotations, if any.
-- `.github/workflows/`: validation, daily updates, hourly registration sync, deployment, independent watchdog and administration.
+- `.github/workflows/`: validation, daily updates, registration sync, deployment, independent watchdog and administration.
 
 ## Local verification
 
@@ -78,3 +78,6 @@ Published ZEC rewards use eight-decimal units and largest-remainder allocation, 
 XLSX uses numeric cells for quantities that fit Excel's 15 significant digits. Larger exact values remain text; the JSON retains all raw integers. CSV/Excel external text is neutralized against formula injection. Reports are fixed audit observations, not editable forecasting workbooks.
 
 See [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md) for confirmation criteria, durability, quota estimates and limitations. See [ADMIN_GUIDE.md](ADMIN_GUIDE.md) for setup and operations, and [COMMUNITY_TEST_GUIDE.md](COMMUNITY_TEST_GUIDE.md) for voluntary real-wallet tests.
+
+
+Operational updates use one workflow: **Loyalty cycle - Sync, Daily, Watchdog**. It imports registrations once, computes a missing daily report only after a successful import, publishes the site, then checks the result and sends deduplicated Telegram error alerts. VaultDAO dispatches this single workflow; two backup schedules remain in Loyalty. Registration and points processing times vary throughout the day.

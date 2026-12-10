@@ -2,7 +2,7 @@
 from datetime import datetime, timezone, timedelta
 from zoneinfo import ZoneInfo
 from common import ROOT, load, dt
-from configuration import validate, scheduled
+from configuration import validate, snapshot_due
 
 
 def should_run(root, now):
@@ -12,7 +12,7 @@ def should_run(root, now):
     day=now.astimezone(ZoneInfo(c['snapshotTimezone'])).date()
     last=state.get('lastSnapshotDate')
     if last and datetime.fromisoformat(last).date()<day-timedelta(days=1): return True
-    if now<scheduled(c,day): return False
+    if now<snapshot_due(c,day): return False
     # Do not publish a pre-launch report on the launch date itself.
     if c.get('programStart') and day==dt(c['programStart']).astimezone(ZoneInfo(c['snapshotTimezone'])).date() and now<dt(c['programStart']): return False
     return not (root/'data/history'/c['programId']/str(day)/'snapshot.json').exists()
