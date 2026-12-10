@@ -66,3 +66,22 @@ footer{max-width:1276px;padding:32px 28px}
 .reward-difference{grid-template-columns:repeat(2,minmax(0,1fr))}
 #history>.disclosure{margin-top:0}
 @media(max-width:650px){.disclosure>summary{padding:16px}.disclosure-content{padding:0 16px 16px}.method-cards{gap:12px}.reward-stats{gap:14px}}
+
+/* Compact wallet cards replace wide tables on phones and tablets. */
+.wallet-mobile{display:none}
+.audit-increase{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#audit-content{min-width:0;overflow-wrap:anywhere}
+@media(max-width:800px){
+.wallet-desktop{display:none}.wallet-mobile{display:grid;gap:12px}
+#participants .table-scroll,#audit .table-scroll{border:0;max-height:none;overflow:visible}
+.wallet-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.wallet-card-address{padding-bottom:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.wallet-card-address .wallet-link{font-size:12px;line-height:1.6;white-space:normal;word-break:break-all}
+.wallet-card .copy{min-height:36px;padding:8px;font-size:12px}
+.wallet-card dl{margin:8px 0 0}.wallet-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:9px 0;align-items:start;font-size:13px}
+.wallet-field dt{font-size:12px}.wallet-field dd{margin:0;text-align:right;overflow-wrap:anywhere;font-size:13px;font-variant-numeric:tabular-nums}
+.wallet-card details{padding:12px 0 0;border-top:1px solid var(--line)}.wallet-card summary{min-height:32px}
+#audit .section-heading select{width:100%;max-width:100%;min-width:0}
+.pagination{flex-wrap:wrap;justify-content:center;gap:10px}
+.toolbar input,.toolbar select{min-width:0;max-width:100%}
+}
