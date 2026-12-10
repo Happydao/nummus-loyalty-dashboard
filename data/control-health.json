@@ -1,5 +1,8 @@
 {
-  "updatedAt": "2026-12-10T06:35:07.289983Z",
+  "updatedAt": "2026-12-10T19:51:42.796337Z",
+  "programId": "beta-003",
   "issues": [],
-  "status": "SUCCESS"
+  "status": "SUCCESS",
+  "registrationSyncStatus": "SUCCESS",
+  "lastSuccessfulRegistrationSyncAt": "2026-12-10T19:51:42.796337Z"
 }
