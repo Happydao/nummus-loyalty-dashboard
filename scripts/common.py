@@ -56,3 +56,6 @@ def units(raw, decimals):
 def safe_text(v):
     s = str(v) if v is not None else ''
     return "'" + s if s.lstrip().startswith(('=', '+', '-', '@', '\t', '\r')) else s
+
+# Public DAO treasury address. The special rule must never apply to other wallets.
+DAO_TREASURY_ADDRESS = 'EKjb5grMX19c3cAZa5LQjqksDpqqVLTGZrswh79WkPdD'

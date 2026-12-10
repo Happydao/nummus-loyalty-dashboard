@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo
 import re
-from common import MINT, dt, iso
+from common import MINT, dt, iso, DAO_TREASURY_ADDRESS
 
 
 def validate(c, state=None):
@@ -11,6 +11,12 @@ def validate(c, state=None):
     for key in ('registrationsEnabled', 'allowLateRegistrations', 'paused'):
         assert type(c[key]) is bool, f'{key}: boolean required'
     assert c['snapshotTimezone'] == 'Europe/Rome'
+    if c.get('treasuryException'):
+        p=c['treasuryException']
+        assert p['enabled'] is True and p['address']==DAO_TREASURY_ADDRESS, 'Treasury exception is restricted to the official treasury'
+        assert p['policyId']=='dao-treasury-exception-v1' and p['restoreHistoricalPoints'] is True
+        assert re.fullmatch(r'\d{4}-\d{2}-\d{2}',p['effectiveFromLocalDate'])
+        datetime.fromisoformat(p['effectiveFromLocalDate'])
     assert c.get('dailySnapshotWindow','scheduled') in ('scheduled','calendar-day'), 'Invalid daily snapshot window'
     assert re.fullmatch(r'(?:[01]\d|2[0-3]):[0-5]\d', c['dailySnapshotTimeLocal'])
     for key in ('registrationStart', 'registrationEnd', 'programStart', 'programEnd'):
@@ -55,6 +61,9 @@ def validate(c, state=None):
         previous = state.get('config')
         if previous and state.get('lastSnapshotAt'):
             cutoff = dt(state['lastSnapshotAt'])
+            prior_exception=previous.get('treasuryException')
+            if prior_exception and state.get('lastSnapshotDate','')>=prior_exception['effectiveFromLocalDate']:
+                assert c.get('treasuryException')==prior_exception, 'Applied treasury exception policy is locked for this cycle'
             for k in ('pauseIntervals',):
                 before = [p for p in previous.get(k,[]) if dt(p['start']) <= cutoff]
                 after = [p for p in c.get(k,[]) if dt(p['start']) <= cutoff]

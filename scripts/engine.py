@@ -1,6 +1,6 @@
 """Pure state transitions, independently testable; all raw quantities are strings."""
 from copy import deepcopy
-from common import iso, dt
+from common import iso, dt, DAO_TREASURY_ADDRESS
 
 
 def pending(address, registered):
@@ -10,12 +10,15 @@ def pending(address, registered):
             'lastVerifiedSlot':0,'effectiveRaw':None,'initialRaw':None,'admittedAt':None,'ban':None,'tokenAccounts':[]}
 
 
-def transition(wallet, observation, now, award=True, error=None, attempts=None, checks_enabled=True):
+def transition(wallet, observation, now, award=True, error=None, attempts=None, checks_enabled=True,ban_exempt=False):
+    if ban_exempt and wallet['address']!=DAO_TREASURY_ADDRESS:
+        raise ValueError('Only the official DAO treasury may use the balance decrease exception')
     w = deepcopy(wallet)
     w.update(previousRaw=w.get('effectiveRaw'), previousVerifiedRaw=w.get('lastVerifiedRaw'),
              previousPointsRaw=w['pointsRaw'], previousStatus=w['status'], currentOnchainRaw=None,
              dailyPointsRaw='0',balanceChangeRaw=None,attempts=attempts or [], technicalNotes=error or '',
-             checkedAt=iso(now), verification='NOT CHECKED',dailyResult='NOT CHECKED')
+             checkedAt=iso(now), verification='NOT CHECKED',dailyResult='NOT CHECKED',
+             balanceDecreaseExempt=bool(ban_exempt),pointsAdjustmentRaw='0',adjustmentReason='')
     if not checks_enabled:
         return w
     if observation is None:
@@ -28,7 +31,7 @@ def transition(wallet, observation, now, award=True, error=None, attempts=None, 
         raw = observation['raw']
         if int(raw)<0: raise ValueError('Negative balance')
         old = w['lastVerifiedRaw']
-        if old is not None and int(raw)<int(old) and w['status']=='ELIGIBLE' and not observation.get('decreaseConfirmed'):
+        if old is not None and int(raw)<int(old) and w['status']=='ELIGIBLE' and not observation.get('decreaseConfirmed') and not ban_exempt:
             raise ValueError('Unconfirmed decrease cannot enter engine')
         w.update(currentOnchainRaw=raw,effectiveRaw=raw,lastVerifiedRaw=raw,lastVerifiedAt=iso(now),
                  lastVerifiedSlot=observation['slot'],tokenAccounts=observation['accounts'],
@@ -39,6 +42,8 @@ def transition(wallet, observation, now, award=True, error=None, attempts=None, 
                 w.update(status='ELIGIBLE', initialRaw=raw, admittedAt=iso(now),dailyResult='ADMITTED')
             else: w['dailyResult']='PENDING'
         elif w['status']=='BANNED': w['dailyResult']='ALREADY BANNED'
+        elif int(raw)<int(old) and ban_exempt:
+            w['dailyResult']='DECREASED — TREASURY EXEMPT'
         elif int(raw)<int(old):
             w.update(status='BANNED',dailyResult='NEWLY BANNED')
             w['ban']={'at':iso(now),'previousRaw':old,'currentRaw':raw,'decreaseRaw':str(int(old)-int(raw)),

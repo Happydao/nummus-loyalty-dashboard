@@ -13,6 +13,7 @@ from common import ROOT, load, dump, dt, iso
 from configuration import validate, phase, paused_at, scheduled, snapshot_due
 from import_registrations import fetch_registrations, merge
 from engine import transition
+from treasury_exception import exempt, apply as apply_treasury, annotate as annotate_treasury
 from rpc_client import RPC
 from metrics import calculate
 from vault import fetch_vault
@@ -127,23 +128,29 @@ def run(root,now,mode='daily',recover=False,initial_override=False,registrations
             historic['pauseIntervals']=c.get('pauseIntervals',[])
             active=bool(historic.get('programStart') and reference>=dt(historic['programStart']) and
                          (not historic.get('programEnd') or reference<dt(historic['programEnd'])) and not paused_at(historic,reference))
+            adjustments=apply_treasury(root,wallets,c,reference,state.get('decimals')) if active else []
+            if adjustments or any(exempt(c,w['address'],reference) for w in wallets):
+                historic['treasuryException']=copy.deepcopy(c['treasuryException'])
             recovered=[]
             future=[w for w in wallets if dt(w['registeredAt'])>reference]
             for w in wallets:
                 if dt(w['registeredAt'])>reference: continue
                 admitted=bool(w.get('admittedAt') and dt(w['admittedAt'])<=reference)
                 recovered.append(transition(w,None,reference,award=active and admitted,
-                    checks_enabled=active and admitted,error='Missed execution. Historical balance was not observed.'))
+                    checks_enabled=active and admitted,error='Missed execution. Historical balance was not observed.',
+                    ban_exempt=exempt(c,w['address'],reference)))
             wallets=recovered
+            annotate_treasury(wallets,adjustments)
             vault=load(data/'vault.json',{})
             vault={**vault,'stale':True,'error':'Recovery uses previously published valuation, not a historical observation'}
-            snapshot=make_snapshot(historic,state,wallets,vault,reference,reference,True,['Recovered missed execution'],now)
+            snapshot=make_snapshot(historic,state,wallets,vault,reference,reference,True,['Recovered missed execution'],now,adjustments)
             publish(root,snapshot); state=snapshot['state']
             wallets += future
             missing+=timedelta(days=1)
     if before_due: return 'Missing previous days recovered; today is not due'
     operational=phase(c,state,now)
     active=operational in ('INITIALIZING','PROGRAM ACTIVE')
+    adjustments=apply_treasury(root,wallets,c,now,state.get('decimals')) if active else []
     rpc=RPC(c['rpc'])
     decimals=state.get('decimals')
     if active:
@@ -165,28 +172,30 @@ def run(root,now,mode='daily',recover=False,initial_override=False,registrations
         if check and active_rpc:
             try:
                 observation=rpc.verified_balance(w['address'],decimals,
-                    w['lastVerifiedRaw'] if w['status']=='ELIGIBLE' else None,w.get('lastVerifiedSlot',0),w.get('tokenAccounts',[]))
+                    w['lastVerifiedRaw'] if w['status']=='ELIGIBLE' and not exempt(c,w['address'],now) else None,w.get('lastVerifiedSlot',0),w.get('tokenAccounts',[]))
             except Exception: error='Balance could not be verified consistently after bounded attempts.'
         elif check: error='Mint metadata or RPC unavailable.'
         # Incomplete import must not announce initial activation or award initial points.
         if operational=='INITIALIZING' and issues and any('Registration import' in i for i in issues): check=False
-        updated=transition(w,observation,now,award=check,checks_enabled=check,error=error,attempts=rpc.attempts[before:])
+        updated=transition(w,observation,now,award=check,checks_enabled=check,error=error,attempts=rpc.attempts[before:],
+            ban_exempt=exempt(c,w['address'],now))
         result.append(updated)
     if c['reports']['transactionEvidence']:
         for old,updated in zip(wallets,result):
             if updated.get('dailyResult')=='NEWLY BANNED': collect(rpc,updated,old.get('tokenAccounts',[]))
     wallets=result
+    annotate_treasury(wallets,adjustments)
     if active and not state.get('effectiveStart') and not any('Registration import' in i for i in issues):
         if not wallets or any(w['status']=='ELIGIBLE' for w in wallets):
             state['effectiveStart']=iso(now); state['scheduledStart']=c['programStart']
     vault=fetch_vault(c['vault'],load(data/'vault.json',{}),now)
     if vault.get('stale') or vault.get('error'): issues.append(vault.get('error') or 'NAV source stale')
-    snapshot=make_snapshot(c,state,wallets,vault,now,due,False,issues,now)
+    snapshot=make_snapshot(c,state,wallets,vault,now,due,False,issues,now,adjustments)
     publish(root,snapshot)
     return snapshot['snapshotId']+' '+snapshot['health']
 
 
-def make_snapshot(c,state,wallets,vault,when,due,recovered,issues,created):
+def make_snapshot(c,state,wallets,vault,when,due,recovered,issues,created,adjustments=None):
     state=copy.deepcopy(state)
     state.update(programId=c['programId'],lastSnapshotDate=str(due.astimezone(ZoneInfo(c['snapshotTimezone'])).date()),
                  lastSnapshotAt=iso(when),config=c,phase=phase(c,state,when))
@@ -195,7 +204,7 @@ def make_snapshot(c,state,wallets,vault,when,due,recovered,issues,created):
     health='DEGRADED' if issues or unresolved else 'SUCCESS'
     return {'schemaVersion':1,'snapshotId':c['programId']+':'+state['lastSnapshotDate'],
         'programId':c['programId'],'date':state['lastSnapshotDate'],'createdAt':iso(created),'scheduledAt':iso(due),
-        'phase':state['phase'],'health':health,'issues':issues,'recovered':recovered,'decimals':state.get('decimals'),
+        'adjustments':adjustments or [],'phase':state['phase'],'health':health,'issues':issues,'recovered':recovered,'decimals':state.get('decimals'),
         'config':c,'state':state,'vault':vault,'metrics':metrics,'wallets':wallets}
 
 

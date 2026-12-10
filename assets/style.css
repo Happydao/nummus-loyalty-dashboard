@@ -67,38 +67,43 @@ footer{max-width:1276px;padding:32px 28px}
 #history>.disclosure{margin-top:0}
 @media(max-width:650px){.disclosure>summary{padding:16px}.disclosure-content{padding:0 16px 16px}.method-cards{gap:12px}.reward-stats{gap:14px}}
 
-/* Compact wallet cards replace wide tables on phones and tablets. */
-.wallet-mobile{display:none}
-.audit-increase{padding:14px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+
+/* Shared compact mobile tables for the registry and daily reports. */
+.wallet-address-short{display:none}
 #audit-content{min-width:0;overflow-wrap:anywhere}
+.audit-events{margin-top:24px}
+.audit-section{padding:0;margin-top:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.audit-section>summary{padding:16px 18px;font-size:15px;font-weight:600}
+.audit-count{display:inline-block;margin-left:8px;min-width:24px;padding:2px 6px;border-radius:20px;background:#eee9dc;color:var(--muted);text-align:center;font-size:12px}
+.audit-section-intro{margin:0;padding:0 18px 16px;font-size:13px;line-height:1.6}
+.audit-event-list{padding:0 18px 18px;display:grid;gap:12px}
+.audit-event{border:1px solid var(--line);border-left:3px solid var(--gold);border-radius:8px;padding:18px;min-width:0;overflow-wrap:anywhere}
+.audit-event-increase{border-left-color:var(--green)}.audit-event-ban{border-left-color:var(--red)}
+.audit-event-wallet{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
+.audit-event-wallet .wallet-link{overflow-wrap:anywhere;white-space:normal}
+.audit-event h4{font-size:15px;margin:12px 0 6px;color:var(--text)}
+.audit-event p{font-size:13px;line-height:1.6;margin:6px 0 14px}
+.audit-event-facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin:16px 0}
+.audit-event-facts>div{border-top:1px solid var(--line);padding-top:10px;min-width:0}
+.audit-event-facts dt{font-size:12px}.audit-event-facts dd{margin:5px 0 0;text-align:left;font-size:14px;color:var(--text);overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.audit-event .audit-event-note{font-size:12px;margin:10px 0 0}.audit-evidence{padding-left:18px;font-size:13px;line-height:1.8}
 @media(max-width:800px){
-.wallet-desktop{display:none}.wallet-mobile{display:grid;gap:12px}
-#participants .table-scroll,#audit .table-scroll{border:0;max-height:none;overflow:visible}
-.wallet-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
-.wallet-card-address{padding-bottom:12px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.wallet-card-address .wallet-link{font-size:12px;line-height:1.6;white-space:normal;word-break:break-all}
-.wallet-card .copy{min-height:36px;padding:8px;font-size:12px}
-.wallet-card dl{margin:8px 0 0}.wallet-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:12px;padding:9px 0;align-items:start;font-size:13px}
-.wallet-field dt{font-size:12px}.wallet-field dd{margin:0;text-align:right;overflow-wrap:anywhere;font-size:13px;font-variant-numeric:tabular-nums}
-.wallet-card details{padding:12px 0 0;border-top:1px solid var(--line)}.wallet-card summary{min-height:32px}
+:is(#participants,#audit) .wallet-desktop{display:block}
+:is(#participants,#audit) .table-scroll{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch}
+:is(#participants,#audit) table{font-size:12px;width:100%;white-space:nowrap}
+:is(#participants,#audit) th,:is(#participants,#audit) td{padding:10px 8px}
+:is(#participants,#audit) th:nth-child(n+4),:is(#participants,#audit) td:nth-child(n+4){display:none}
+:is(#participants,#audit) th:first-child,:is(#participants,#audit) td:first-child{position:static;box-shadow:none}
+:is(#participants,#audit) .wallet-address-full{display:none}
+:is(#participants,#audit) .wallet-address-short{display:inline}
+:is(#participants,#audit) .wallet-link{font-size:12px}
+:is(#participants,#audit) .copy{min-height:36px;padding:8px 4px;font-size:12px}
+:is(#participants,#audit) .badge{font-size:10px;letter-spacing:.3px;padding:4px 5px}
 #audit .section-heading select{width:100%;max-width:100%;min-width:0}
 .pagination{flex-wrap:wrap;justify-content:center;gap:10px}
 .toolbar input,.toolbar select{min-width:0;max-width:100%}
+.audit-event-list{padding:0 12px 12px}.audit-section>summary{padding:16px 12px}.audit-section-intro{padding:0 12px 12px}
+.audit-event{padding:14px}.audit-event-facts{grid-template-columns:1fr;gap:10px}
 }
 
-/* The mobile registry keeps compact, scrollable rows with three columns. */
-.wallet-address-short{display:none}
-@media(max-width:800px){
-#participants .wallet-desktop{display:block}
-#participants .wallet-mobile{display:none}
-#participants .table-scroll{overflow:auto;max-height:520px;border:1px solid var(--line);border-radius:8px;-webkit-overflow-scrolling:touch}
-#participants table{font-size:12px;width:100%;white-space:nowrap}
-#participants th,#participants td{padding:10px 8px}
-#participants th:nth-child(n+4),#participants td:nth-child(n+4){display:none}
-#participants th:first-child,#participants td:first-child{position:static;box-shadow:none}
-#participants .wallet-address-full{display:none}
-#participants .wallet-address-short{display:inline}
-#participants .wallet-link{font-size:12px}
-#participants .copy{min-height:36px;padding:8px 4px;font-size:12px}
-#participants .badge{font-size:10px;letter-spacing:.3px;padding:4px 5px}
-}
+.treasury-notice{margin-top:22px;font-size:13px;line-height:1.6}.treasury-notice p{margin:8px 0 0}.treasury-label{display:block;color:var(--gold);font-size:10px;font-family:inherit;margin-top:4px}

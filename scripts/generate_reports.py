@@ -15,7 +15,9 @@ COLUMNS=[('Snapshot Date','date'),('Snapshot Time UTC','time'),('Wallet Address'
 ('RPC Attempts','rpcAttempts'),('RPC Provider','providers'),('Verified Slot','lastVerifiedSlot'),('Ban Date','banDate'),('Ban Reason','banReason'),
 ('Transaction Signature','signatures'),('Transaction Solscan Link','transactionLinks'),('Transaction Evidence Status','evidenceStatus'),
 ('Current Model ZEC Reward','currentZec'),('Loyalty Model ZEC Reward','loyaltyZec'),('Current Model USD Reward','currentUsd'),
-('Loyalty Model USD Reward','loyaltyUsd'),('Reward Difference USD','rewardDifference'),('Technical Notes','technicalNotes')]
+('Loyalty Model USD Reward','loyaltyUsd'),('Reward Difference USD','rewardDifference'),('Technical Notes','technicalNotes'),
+('DAO Treasury Balance Exception','balanceDecreaseExempt'),('Administrative Points Adjustment','pointsAdjustmentRaw'),
+('Adjustment Reason','adjustmentReason')]
 
 
 def report_row(w,s):
@@ -59,6 +61,16 @@ def generate(directory,snapshot):
     for w in snapshot['wallets']:
         for t in (w.get('ban') or {}).get('transactions',[]):
             evidence.append([w['address'],t['type'],t['amountRaw'],t['at'],t['signature'],t['url'],t['note']])
+    if snapshot.get('adjustments'):
+        adjustments=book.create_sheet('Adjustments')
+        adjustments.append(['Adjustment ID','Wallet','Recorded UTC','Prior accumulated points raw',
+            'Reinstated eligible points raw','Recovered additional points raw','Reason'])
+        for a in snapshot['adjustments']:
+            adjustments.append([safe_text(a.get(k)) for k in ('id','address','recordedAt','previousAccumulatedPointsRaw',
+                'reinstatedEligiblePointsRaw','pointsAddedRaw','reason')])
+            for day in a.get('recoveredDays',[]):
+                adjustments.append(['Historical day '+day['date'],a['address'],day['verification'],
+                    day['balanceRaw'],day['previousDailyPointsRaw'],day['pointsAddedRaw'],day['sourcePath']])
     for sheet in book:
         sheet.freeze_panes='D2' if sheet.title in ('Wallets','New Bans','RPC Errors') else 'A2'
         sheet.auto_filter.ref=sheet.dimensions

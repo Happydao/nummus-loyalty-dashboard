@@ -81,3 +81,6 @@ See [TECHNICAL_DESIGN.md](TECHNICAL_DESIGN.md) for confirmation criteria, durabi
 
 
 Operational updates use one workflow: **Loyalty cycle - Sync, Daily, Watchdog**. It imports registrations once, computes a missing daily report only after a successful import, publishes the site, then checks the result and sends deduplicated Telegram error alerts. VaultDAO dispatches this single workflow; two backup schedules remain in Loyalty. Registration and points processing times vary throughout the day.
+
+
+DAO treasury exception: from the 11 December 2026 Italian reporting day, only `EKjb5grMX19c3cAZa5LQjqksDpqqVLTGZrswh79WkPdD` is exempt from balance-decrease bans. Its points participate in simulated rewards. A previously banned treasury is reinstated through a one-time adjustment in a new report, using documented historical balances without rewriting past reports. See ADMIN_GUIDE.md for the recovery evidence and accounting fields.
