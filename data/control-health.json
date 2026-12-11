@@ -1,8 +1,10 @@
 {
-  "updatedAt": "2026-12-11T01:56:29.436995Z",
+  "updatedAt": "2026-12-11T13:59:20.886163Z",
   "programId": "beta-003",
-  "issues": [],
-  "status": "SUCCESS",
+  "issues": [
+    "NAV source stale"
+  ],
+  "status": "DEGRADED",
   "registrationSyncStatus": "SUCCESS",
-  "lastSuccessfulRegistrationSyncAt": "2026-12-11T01:56:29.436995Z"
+  "lastSuccessfulRegistrationSyncAt": "2026-12-11T13:59:20.886163Z"
 }

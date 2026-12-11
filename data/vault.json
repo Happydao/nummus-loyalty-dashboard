@@ -6,8 +6,8 @@
   "marketPrice": "0.004838660956447874",
   "sourceDate": "2026-12-10",
   "sourceGeneratedAt": "2026-12-10T23:49:25.575Z",
-  "fetchedAt": "2026-12-11T01:56:29.436995Z",
-  "stale": false,
+  "fetchedAt": "2026-12-11T13:59:20.886163Z",
+  "stale": true,
   "official": {
     "nav": "0.00063219",
     "backing": "13.06539156",
