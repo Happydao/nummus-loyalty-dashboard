@@ -526,5 +526,58 @@
       "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json"
     },
     "decimals": 6
+  },
+  {
+    "snapshotId": "beta-003:2026-12-13",
+    "programId": "beta-003",
+    "date": "2026-12-13",
+    "createdAt": "2026-12-12T23:45:12.644750Z",
+    "path": "data/history/beta-003/2026-12-13",
+    "health": "SUCCESS",
+    "metrics": {
+      "eligibleSupply": "18099227.522396",
+      "eligibleSupplyRaw": "18099227522396",
+      "eligiblePointsRaw": "142635311902226",
+      "eligibleWallets": 133,
+      "bannedWallets": 2,
+      "pendingWallets": 0,
+      "registeredWallets": 135,
+      "verifiedWallets": 135,
+      "fallbackWallets": 0,
+      "distributableZec": "83.03186099",
+      "distributableUsd": "60401.50344744697033425495",
+      "currentNav": "0.000619738947197344356905799390840845681257711225313794308134626",
+      "loyaltyNav": "0.00333724206586751268953805546701403193925010007684332155496786",
+      "currentBacking": "14.0184367696689350562526580420122415260942003832982130920775",
+      "loyaltyBacking": "75.4881020420133560318804559241188605663552608214848977095040",
+      "currentPremium": "7.13346299898185006590300948762599080017248547737288461461605",
+      "loyaltyPremium": "1.32471207110684012318734132531741952840077056478774156540298",
+      "backingMultiplier": "5.38491582780068514640063259391658745803621216926639505786144",
+      "navImprovement": "438.491582780068514640063259391658745803621216926639505786144",
+      "backingDifference": "61.4696652723444209756277978821066190402610604381866846174265",
+      "eligibleSupplyPercentage": "18.5703924068284164540983443480861110767916331788038954337186",
+      "percentage": 100,
+      "distributionRoundingZec": "0E-8"
+    },
+    "vault": {
+      "zecAmount": "83.03186099",
+      "zecPrice": "727.449713005005",
+      "vaultUsd": "60401.50344745",
+      "supply": "97462816.756316",
+      "marketPrice": "0.0044208848488602225",
+      "sourceDate": "2026-12-12",
+      "sourceGeneratedAt": "2026-12-12T22:31:23.065Z",
+      "fetchedAt": "2026-12-12T23:45:12.644750Z",
+      "stale": false,
+      "official": {
+        "nav": "0.00061974",
+        "backing": "14.01846058",
+        "premium": "7.13345088"
+      },
+      "source": "NUMMUS NAV dashboard / current mint supply",
+      "error": null,
+      "sourceUrl": "https://raw.githubusercontent.com/Happydao/nummus-nav-dashboard/main/data/history.json"
+    },
+    "decimals": 6
   }
 ]
