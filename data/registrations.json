@@ -698,5 +698,15 @@
     "programId": "beta-003",
     "address": "5vjg9oHKorTrSvBVM42UPhrnSiJM2yQc4aVG8jeERjCh",
     "registeredAt": "2026-12-07T20:41:50.960Z"
+  },
+  {
+    "programId": "beta-003",
+    "address": "7wTsqpxqHgeZKwwDTSq2AD7f9MK8e2zTUeY9SX68rbvm",
+    "registeredAt": "2026-12-14T19:31:37.420Z"
+  },
+  {
+    "programId": "beta-003",
+    "address": "2ZUdMjg6D8zj1S3HrqHs1taZ7Bpcwk5vUReoUZdKr6U7",
+    "registeredAt": "2026-12-14T19:32:01.026Z"
   }
 ]
