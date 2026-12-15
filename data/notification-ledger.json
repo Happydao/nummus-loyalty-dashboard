@@ -4,12 +4,7 @@
     "at": "2026-12-03T08:45:20.195735Z"
   },
   "watchdog:beta-003": {
-    "fingerprint": "c0a807aa8bdf770d4b7c19951b10bfef33941751531719d19ef3147b2c662769",
-    "status": "SENT",
-    "at": "2026-12-14T22:00:48.315124Z",
-    "errors": [
-      "cycle-deployment",
-      "public-sync-stale"
-    ]
+    "fingerprint": null,
+    "resolvedAt": "2026-12-15T05:37:05.843295Z"
   }
 }
