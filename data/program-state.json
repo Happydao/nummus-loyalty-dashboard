@@ -2,8 +2,8 @@
   "programId": "beta-003",
   "effectiveStart": "2026-12-06T11:44:40.612024Z",
   "decimals": 6,
-  "lastSnapshotDate": "2026-12-16",
-  "lastSnapshotAt": "2026-12-16T03:54:30.201196Z",
+  "lastSnapshotDate": "2026-12-17",
+  "lastSnapshotAt": "2026-12-17T00:45:49.260996Z",
   "config": {
     "schemaVersion": 1,
     "programName": "NUMMUS Loyalty Program",
@@ -62,6 +62,6 @@
     },
     "pendingRegistrationExpiryDays": 5
   },
-  "phase": "PROGRAM ACTIVE",
+  "phase": "PROGRAM COMPLETED",
   "scheduledStart": "2026-12-06T08:00:00Z"
 }
